@@ -120,4 +120,6 @@ very likely unchanged (`LayoutMemory.judge`):
 - **Forget:** anything else, including 80-100 minutes after a seen shuffle unless recently confirmed.
 
 A wrong restore costs one wasted trip, because the first contradicting search restarts tracking.
-Stored in global config (not per account) for the eight most recent worlds.
+Stored in global config (not per account) for the eight most recent worlds. A new layout or a shuffle
+is saved straight away. Re-confirmations (every found book) are saved at most once a minute, and
+always on logout or hop, so a client crash costs at most a minute of trust.

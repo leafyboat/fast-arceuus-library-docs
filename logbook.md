@@ -112,3 +112,13 @@ Chronological notes on progress, findings and open questions. Newest at the bott
   - Client-thread work per new player tile: ~15 µs (M5 Max) and ~75 µs (efficiency core) to redraw the
     walked path. Occasionally a distance field to an uncached bookcase is also built, 0.2–0.6 ms.
   - Memory: ~9 MB retained, and it runs fine with a 128 MB heap cap.
+- In game: a relog on world 538 restored the remembered layout, and the optimised route was ready
+  ~3 s after login. The session before it delivered 55 books at ~167/h, against ~172/h modelled for
+  that layout.
+- Info box: lines were measured in RuneLite's font (16 pt; 182 px available in the 190 px panel).
+  Three wrapped: "Request: Transport for Gracklebone", "Lap: N books, ask Gracklebone ~Xs", and
+  full-route "Then: restock 12, ask Gracklebone". Each is now split into two lines ("For", "Then ask",
+  "Then restock").
+- Layout memory was written to config on every found book (57 writes in a 19-minute session). It's
+  now written at most once a minute, plus on logout or hop. A new layout or a shuffle is still saved
+  at once. 53 tests pass.
