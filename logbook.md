@@ -102,3 +102,13 @@ Chronological notes on progress, findings and open questions. Newest at the bott
   versus ~22 in random order.
 - Added per-world layout memory (D-013) so restarts and relogs don't require finding the layout again.
   52 tests pass.
+- Measured resource use, for players on weaker hardware. The test machine was an M5 Max. To stand in for a
+  weak CPU, the same code ran restricted to one efficiency core (`taskpolicy -c background`,
+  `-XX:ActiveProcessorCount=1`):
+  - Full solve, once per newly found layout, on low-priority background threads: ~2.7 s with 2 threads
+    on the M5 Max, and ~13 s on one efficiency core. A heuristic route is shown while it runs.
+  - Re-plan, on the background planner thread, whenever the player moves or the state changes:
+    ~1.8 ms (M5 Max) and ~6 ms (efficiency core).
+  - Client-thread work per new player tile: ~15 µs (M5 Max) and ~75 µs (efficiency core) to redraw the
+    walked path. Occasionally a distance field to an uncached bookcase is also built, 0.2–0.6 ms.
+  - Memory: ~9 MB retained, and it runs fine with a 128 MB heap cap.
