@@ -1,0 +1,95 @@
+# Arceuus Library: game mechanics
+
+Facts the route optimiser depends on, with sources. Anything marked **assumption** was not confirmed
+by a primary source; the model treats it as a parameter where possible.
+
+## The activity
+
+- Three customers stand in the ground-floor central hall and ask for books:
+
+  | Customer | NPC id | Gameval constant | Spawn tile | Wander |
+  |---|---|---|---|---|
+  | Villia | 7047 | `ARCEUUS_LIBRARY_CUSTOMER_2` | (1627, 3815, 0) | r = 3 |
+  | Professor Gracklebone | 7048 | `ARCEUUS_LIBRARY_CUSTOMER_3` | (1627, 3801, 0) | r = 3 |
+  | Sam | 7049 | `ARCEUUS_LIBRARY_CUSTOMER_4` | (1640, 3802, 0) | r = 3 |
+
+  Source: OSRS Wiki NPC infoboxes; ids cross-checked with `net.runelite.api.gameval.NpcID`.
+- You can only work on **one request at a time**. Other customers say they'll "grab you later when
+  you're not busy helping someone else" (wiki dialogue transcripts).
+- Right after you deliver a book, that customer says *"Thanks for finding the book. I'll have to think
+  up what I need next."* The next request has to come from a **different customer**. (Transcript
+  confirmed; **assumption**: the block lifts once you help someone else. This matches player
+  experience and RuneLite's tracking.)
+- Delivering a requested book gives a *Book of Arcane Knowledge* (Magic XP = 15 × level, or Runecraft
+  XP = 5 × level). The reward doesn't depend on the book or the customer, so the only thing to optimise
+  is **books delivered per unit time**.
+- Books can be held while doing other requests (the wiki's own RuneLite strategy is "collect all the
+  books"). They can't be banked, and the drop trick doesn't work.
+- **Assumption**: each request is drawn uniformly from the 15 requestable books. Varlamore Envoy is
+  never requested (RuneLite config text: "is never asked for"). Nothing suggests customers avoid books
+  you're already holding, and the wiki strategy of holding books only works if they don't.
+
+## Book placement
+
+From RuneLite's `Library.java` (Abex, BSD-2):
+
+- 353 bookcase *slots* (indices 0-352) across three floors. Six physical bookcases on the top floor's
+  south-west are listed twice, so there are 347 physical bookcases.
+- The game picks one of **5 sequences** of the 16 books, plus a start slot `z`, and puts book `k` of the
+  sequence into slot `(z + 22k) mod 353`. Step 22 = `353 / 16`.
+- So there are **5 × 353 = 1765 possible layouts**. Every layout has exactly one copy of each book.
+- Books reshuffle every **80-100 minutes**, and the chat message *"You hear the shifting of books due to
+  a mysterious force...or are you just hearing things?"* marks the reshuffle (wiki, 29 Mar 2023
+  update). Layouts differ between worlds.
+- A bookcase keeps its book after you take it, so you can take a book again after delivering it.
+- Searching a bookcase: the player does animation `HUMAN_PICKUPTABLE` (832) and gets either an item
+  box showing the book (`InterfaceID.Objectbox.ITEM`) or the game message *"You don't find anything
+  useful here."*
+
+## Detecting requests
+
+The customer's chat head widget (`InterfaceID.ChatLeft.HEAD`) has model id = NPC id. The request text
+contains the book in `<col=0000ff>...</col>`. Completion text includes "You can have this other
+book", "please accept a token of my thanks." or "Thanks, I'll get on with reading it."
+
+## Geometry
+
+- Region 25_59 (id 6459), x 1600-1663, y 3776-3839, floors 0-2.
+- Ground floor: one connected space (three wings plus the central hall with the customers).
+- Middle floor (plane 1): four separate parts: SW wing, NW wing, NE wing, and a **central ring** around the
+  atrium hole. None of them connect to each other on that floor.
+- Top floor (plane 2): connected. The SW wing, west corridor, central ring, north hall, NW wing and NE wing all link up.
+- Staircases (crowdsourced movement data from mejrs/data_osrs, cross-checked against object
+  placements of ids 27851-27856):
+  - Ground ↔ middle: SW wing (1617,3794-3797,0 ↔ 1610,·,1), NW wing (1617,3825-3828,0 ↔ 1610,·,1),
+    NE wing (1643-1646,3818,0 ↔ ·,3825,1).
+  - Middle ↔ top: NW wing (1615,3818-3819,1 ↔ 1608,·,2), SW wing (1621-1622,3791,1 ↔ ·,3798,2),
+    NE wing (1643,3828-3829,1 ↔ 1650,·,2), and the **central ring** (1638-1639,3810,1 ↔ ·,3803,2).
+  - The central-ring staircase isn't in the Shortest Path plugin's transport list. Without it the
+    middle-floor ring looks unreachable. It's the only way into the middle-floor ring: **ground → wing → top
+    floor → central ring → down**.
+- **Railing jump-downs** (12 Aug 2026 update): from the inner edge of the middle- and top-floor rings
+  straight down to the ground-floor atrium. One-way. Need Agility **52** (middle) or **62** (top). They
+  give a very fast return from the upper floors to the customers.
+- Collision flags come from the Shortest Path plugin's collision map (BSD-2). Every bookcase tile is
+  blocked. You search from a cardinally adjacent walkable tile that isn't behind a wall.
+
+## Movement and timing
+
+- 1 game tick = 0.6 s. Running covers 2 tiles per tick, walking 1. Moves are 8-directional; a
+  diagonal step needs both flanking cardinal moves to be open.
+- Stairs: about 2 ticks (Shortest Path's `Duration` column). Railing jump: **assumption** 2-3 ticks.
+- Bookcase search: **assumption** about 2 ticks from arriving to being able to move on.
+- Dialogue (asking for a request, delivering): roughly constant per book. A constant per-book
+  overhead doesn't change which policy is optimal, only the books/hour figure.
+
+## Sources
+
+- OSRS Wiki: [Arceuus Library](https://oldschool.runescape.wiki/w/Arceuus_Library),
+  [Sam](https://oldschool.runescape.wiki/w/Sam), [Villia](https://oldschool.runescape.wiki/w/Villia),
+  [Professor Gracklebone](https://oldschool.runescape.wiki/w/Professor_Gracklebone), customer dialogue
+  transcripts, [Railing (Arceuus Library)](https://oldschool.runescape.wiki/w/Railing_(Arceuus_Library)).
+- RuneLite `kourendlibrary` plugin source (`Library.java`, `KourendLibraryPlugin.java`, `Book.java`).
+- [Skretzo/shortest-path](https://github.com/Skretzo/shortest-path): `collision-map.zip` region
+  `25_59`, `transports.tsv`, `agility_shortcuts.tsv`.
+- [mejrs/data_osrs](https://github.com/mejrs/data_osrs): `transports_osrs.json`, `locations/2785x.json`.
