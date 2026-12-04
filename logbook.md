@@ -90,3 +90,8 @@ Chronological notes on progress, findings and open questions. Newest at the bott
 - Drawn paths zigzagged because the Dijkstra fields break ties arbitrarily. Walking stretches are now
   redrawn with the game's route-finder order (D-012), and tests check that paths match a reference
   search and stay shortest.
+- About a tick of lag before the next stop appeared. The plugin only processed changes on `GameTick`,
+  and the path to the next stop was redrawn on the tick after that. Now search results and dialogue are
+  read every client frame, changes go to the planner immediately, and each plan carries its own
+  first-leg path. A re-plan takes ~0.2 ms (worst ~1.7 ms), so the next stop shows within a frame of the
+  book landing in the inventory.
