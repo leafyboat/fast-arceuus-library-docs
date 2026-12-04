@@ -87,3 +87,6 @@ Chronological notes on progress, findings and open questions. Newest at the bott
 - Search hints were nearly invisible at the start, because every bookcase has about a 5% chance of holding a book. They now use their own colour, with brightness relative to the likeliest bookcase in view. Searched bookcases are marked with the result.
 - Showing every stop of the trip at once was confusing. The plugin re-plans after every search, so only the next stop is needed. Now the default view shows the next stop, its path, and one "Trip"/"Lap" summary line (book count, where it ends, time). The old view is behind **Show full route**.
 - First real session: 7 books at 202/h against a model optimum of 186/h. The sample is too small to judge whether the 6-tick dialogue estimate is too high.
+- Drawn paths zigzagged because the Dijkstra fields break ties arbitrarily. Walking stretches are now
+  redrawn with the game's route-finder order (D-012), and tests check that paths match a reference
+  search and stay shortest.

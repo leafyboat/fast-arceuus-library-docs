@@ -94,3 +94,14 @@ Railing jumps are used only when the "Use railings" setting is on *and* the play
 level meets the requirement (52 middle floor, 62 top floor). Boosted levels are ignored, because
 boosts can lapse mid-route. The level is bucketed (0/52/62) so a level-up between thresholds doesn't
 trigger a re-solve.
+
+## D-012: Draw paths the way the game walks them
+
+Diagonal and straight steps take the same time, so there are usually many equally short paths. The
+Dijkstra distance fields break ties arbitrarily, which drew zigzags the player would never walk.
+Route *choice* still comes from the distance fields (which stairs or railing, and the total time is the
+same), but every walking stretch is redrawn with the game's own route finder. That is a breadth-first
+search trying west, east, south, north, south-west, south-east, north-west, north-east, keeping the
+first way it reaches each tile and stopping at the first target it takes off the queue. In open space
+this gives straight steps first and diagonals last (e.g. 5 east 2 north = E E E NE NE). The path to a
+customer ends on whichever adjacent tile the game reaches first.
