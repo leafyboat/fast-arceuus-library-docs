@@ -105,3 +105,19 @@ search trying west, east, south, north, south-west, south-east, north-west, nort
 first way it reaches each tile and stopping at the first target it takes off the queue. In open space
 this gives straight steps first and diagonals last (e.g. 5 east 2 north = E E E NE NE). The path to a
 customer ends on whichever adjacent tile the game reaches first.
+
+## D-013: Remember the layout per world, only while it's likely still current
+
+Every client restart or relog used to forget the layout, so the player had to search for it again.
+Layouts are per world and shuffle every 80-100 minutes, so a saved layout is only restored when it's
+very likely unchanged (`LayoutMemory.judge`):
+
+- **Certain:** the books-shifted message was seen on this world, and the layout was confirmed after
+  it. The next shuffle can't come for 80 minutes from that message.
+- **Likely:** no usable shuffle time, but a search found a book where the layout said within the last
+  20 minutes. With shuffles every ~90 minutes it's still current at least ~80% of the time. The info
+  box shows "remembered" until a search finds a book where expected.
+- **Forget:** anything else, including 80-100 minutes after a seen shuffle unless recently confirmed.
+
+A wrong restore costs one wasted trip, because the first contradicting search restarts tracking.
+Stored in global config (not per account) for the eight most recent worlds.

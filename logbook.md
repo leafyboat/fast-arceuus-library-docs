@@ -95,3 +95,10 @@ Chronological notes on progress, findings and open questions. Newest at the bott
   read every client frame, changes go to the planner immediately, and each plan carries its own
   first-leg path. A re-plan takes ~0.2 ms (worst ~1.7 ms), so the next stop shows within a frame of the
   book landing in the inventory.
+- Question from testing: "do only a few bookcases ever hold books?" No. Each of the 343 ordinary
+  bookcases holds a requestable book in 75 of 1,765 layouts (~4%), and the 5 duplicated ones in 150 (~8.5%).
+  The same ones kept coming up empty because testing stayed on one unshuffled layout. Searching
+  bookcases in list order (mostly along the walls) finds the first book in ~13 searches on average,
+  versus ~22 in random order.
+- Added per-world layout memory (D-013) so restarts and relogs don't require finding the layout again.
+  52 tests pass.
