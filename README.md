@@ -5,6 +5,7 @@ Maintained alongside the code. Start here.
 | Document | What's in it |
 |---|---|
 | [research/game-mechanics.md](research/game-mechanics.md) | How the Arceuus Library works: customers, layouts, geometry, timings, sources |
+| [research/library-autopilot.md](research/library-autopilot.md) | Comparison with the Library Autopilot plugin: its approach, measured route quality, ideas worth adopting |
 | [design/optimization-model.md](design/optimization-model.md) | The MDP model, Bellman equations, solver, online planning, assumptions |
 | [design/architecture.md](design/architecture.md) | Code layout and runtime data flow inside RuneLite |
 | [analysis/](analysis/) | Generated strategy comparisons (`./gradlew analyze`) |

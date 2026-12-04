@@ -1,0 +1,69 @@
+# Comparison: Library Autopilot (kwushy)
+
+[kwushy/library-autopilot](https://github.com/kwushy/library-autopilot) is another RuneLite plugin for the
+Arceuus Library. It draws a line to the next bookshelf or customer. Its code was read on 2026-12-04
+(last pushed 2026-09-30).
+
+## How it works
+
+- **Layout:** it uses the solver from RuneLite's built-in Kourend Library plugin (2018). Only found books
+  narrow the layout. Empty searches are recorded but not used for inference, and the duplicated bookcases
+  are "not fully supported" (its comment says six; there are five).
+- **Routing:** walk to the requested book, then back to the customer. For a new request it alternates
+  between Villia and Gracklebone, and goes to Sam only if he gave the current request or an option is on.
+- **Efficient mode** (off by default): picks up books you don't hold yet if they add at most *Max detour*
+  tiles (default 6, up to 20) to the current leg. After a hand-in it allows three times that for another
+  copy of the book just delivered, "since the same book is often requested again".
+- **Unknown layout:** it draws a path to the nearest unsearched shelf, or to the nearest shelf that could
+  hold the requested book.
+- **Paths:** Dijkstra on collision data read from the live scene, with stairs and railing shortcuts found
+  in the scene. It learns each staircase's landing tile the first time you use it.
+- **State:** the request, layout and last-served customer are cleared on logout and world hop.
+- **Extras:** when the inventory is full it says "Claim XP" and outlines the Books of Arcane Knowledge.
+  It also outlines the shelf, NPC or staircase the line leads to.
+
+## Route quality, measured
+
+Both plugins' routing was run through our evaluator (`tools/AutopilotCompare`). Settings: agility 99,
+running, 24 layouts spread over all 1,765, 2-tick searches and 6 ticks of dialogue per book.
+Library Autopilot's choices were modelled as described above, but with every trip walked in the best
+order. That makes these figures an upper bound for it.
+
+| Strategy | Travel ticks/book | Books/hour | Our rate is |
+|---|---|---|---|
+| Fast Arceuus Library (optimal policy) | 27.9 | 177 | — |
+| Library Autopilot, efficient mode, 18-tile detour | 34.7 | 148 | 20% higher |
+| Library Autopilot, efficient mode, 6-tile detour (default) | 41.1 | 127 | 39% higher |
+| Library Autopilot, default | 46.8 | 114 | 55% higher |
+
+The gap comes from two things:
+
+- Planning around what you already hold and what's likely to be requested next. 77% of requests are
+  already in inventory under the optimal policy.
+- Choosing the customer, including Sam, by that same long-run cost rather than by alternation.
+
+## The "same book requested again" premise
+
+Our model draws requests uniformly from the 15 books. The user's 55-request session on 2026-12-04 had 3
+repeats in 54 consecutive pairs (5.6%). That's in line with the 1-in-15 (6.7%) chance, so there's no sign
+that a delivered book is asked for again more often. The data doesn't justify a bigger detour for it.
+
+## Worth adopting
+
+- **Guided search while the layout is unknown.** We shade likely bookcases but draw no path until the
+  layout is known. A path to the next bookcase to search would help, ideally one that sweeps by index
+  (about 13 searches to the first find, versus about 22 in random order).
+- **Full inventory.** Our planner assumes there is always room for up to 15 books. A "read your reward
+  books" prompt, or limiting trips to the free slots, would cover inventories filled with other items
+  or unread rewards.
+- **Learning from the live scene.** Their collision data and staircase landings come from the game, so
+  they survive a map change; ours are baked in (`tools/MapDump`). That's a robustness trade-off, not a
+  speed one.
+
+## Things we already do that it doesn't
+
+- Exact layout tracking that uses empty searches and the duplicated bookcases, and restarts from a
+  contradicting search.
+- Remembering the request and the layout across relogs, restarts and hops.
+- Reading "busy with another customer" lines.
+- Drawing paths the way the game's own pathing walks them.
