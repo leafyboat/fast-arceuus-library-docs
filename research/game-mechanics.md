@@ -33,8 +33,10 @@ by a primary source; the model treats it as a parameter where possible.
 
 From RuneLite's `Library.java` (Abex, BSD-2):
 
-- 353 bookcase *slots* (indices 0-352) across three floors. Six physical bookcases on the top floor's
-  south-west are listed twice, so there are 347 physical bookcases.
+- 353 bookcase *slots* (indices 0-352) across three floors. Five physical bookcases on the top floor's
+  south-west are listed twice (slots 259/239, 260/238, 261/236, 263/234, 265/243), so there are 348
+  physical bookcases. Two of those pairs are exactly 22 slots apart, so one layout can put two books in a
+  single physical bookcase. (An earlier draft said six; the coordinate data has five exact duplicates.)
 - The game picks one of **5 sequences** of the 16 books, plus a start slot `z`, and puts book `k` of the
   sequence into slot `(z + 22k) mod 353`. Step 22 = `353 / 16`.
 - So there are **5 × 353 = 1765 possible layouts**. Every layout has exactly one copy of each book.

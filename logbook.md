@@ -41,3 +41,31 @@ Chronological notes on progress, findings and open questions. Newest at the bott
 ### Open questions
 - Exact bookcase search and railing jump durations in ticks need in-game confirmation. Both are configurable.
 - Is the request distribution really uniform? Collect in-game samples later.
+
+### Planner, plugin and tests
+- `core/plan`: `Planner` plans from the player's actual tile (D-008). It covers four cases: deliver a
+  held request, fetch with an optimal subset and order, choose the next customer (never the last one
+  helped), and the heuristic fallback while the solve runs (D-009).
+- Plugin layer: `RouteService` (background solver and planner threads, immutable snapshots), event
+  handling in `FastArceuusLibraryPlugin`, and three overlays (world path and bookcase numbers, minimap,
+  info panel). See [design/architecture.md](design/architecture.md).
+- 27 unit tests across 6 suites, all passing. Writing them corrected one research note: the bookcase
+  data has **five** duplicated physical bookcases (348 physical), not six.
+
+### Full analysis (24 layouts each)
+- [Agility 99](analysis/agility-99.md): optimal 27.9 travel ticks/book (~177 books/h). Compared with
+  optimal, no proactive laps is +1.3%, collect-all +6.7%, grab-nearby +42%, naive +73%.
+- [Agility 1](analysis/agility-1.md): optimal 30.4 ticks/book (~165 books/h). Compared with optimal,
+  collect-all is +6.0% and naive +77%. Railings save ~8% under the optimal policy.
+- Without railings the optimal policy laps less often (7.6% of deliveries versus 12.6%) but collects
+  more per lap (4.6 books versus 3.5). Climbing stairs makes a lap's fixed cost higher.
+- The decision rule is about how many books are missing after a delivery. With railings, a lap is
+  rarely right with 4 or fewer missing (<9%), and with 8 or more it usually is (>50%). Without
+  railings the switch happens later, at about 8-9 missing. The exact choice depends on which books
+  are missing and where they are, which is why the plugin solves it per state.
+- Solving takes ~1.9-2.0 s per layout with 6 threads. Monte Carlo simulation agrees with exact
+  evaluation to within 0.22% on all 48 layout runs.
+
+### Open questions (carried over)
+- In-game confirmation of the search, stair and railing tick costs, and of the dialogue detection strings.
+- Whether requests are uniformly distributed.

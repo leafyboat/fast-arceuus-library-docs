@@ -51,3 +51,33 @@ railing jumps and searches as integers, so Held-Karp and the trip tables stay in
 
 All 353 slots turned out to have exactly one walkable, unwalled cardinal neighbour. Distances to a
 bookcase are distances to that tile, with no approximation.
+
+## D-008: Plan online from the player's tile, using the solved values as the scorer
+
+The MDP assumes every trip starts at a customer, but in practice the player is often mid-route
+when the state changes: a new request arrives while the player is upstairs, or the player strays.
+The planner runs Held-Karp from the player's actual tile over the missing books and scores each
+candidate set `P` by `travel(player → P → customer) + value(after delivery)`. The second term comes
+from the solved `Solution`. That keeps the plan optimal under the model from any position, at a
+cost of one 15-book Held-Karp (≈ 0.5 M operations) per state change.
+
+## D-009: Show a heuristic route while the exact solve runs
+
+Solving takes a couple of seconds after the layout is found. During that window the planner uses
+"collect every missing book, then deliver" with a Held-Karp-optimal order, and the info box shows
+"found, optimising...". The heuristic is only ~7% worse on average (see
+[analysis](analysis/)), so the player loses little while waiting.
+
+## D-010: Detect requests and deliveries from dialogue text, not from varbits
+
+Customer requests and thanks are read from the chat-head dialogue widget (the same signal RuneLite's
+Kourend Library plugin uses). There's no documented varbit for the active request. Deliveries are
+confirmed by the thank-you lines. The last-helped customer is recorded so the planner never sends the
+player back to them. All of this is read-only and stays within [compliance.md](compliance.md).
+
+## D-011: Agility railings depend on the player's real Agility level
+
+Railing jumps are used only when the "Use railings" setting is on *and* the player's real Agility
+level meets the requirement (52 middle floor, 62 top floor). Boosted levels are ignored, because
+boosts can lapse mid-route. The level is bucketed (0/52/62) so a level-up between thresholds doesn't
+trigger a re-solve.

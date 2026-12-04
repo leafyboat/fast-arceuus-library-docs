@@ -1,0 +1,99 @@
+# Architecture
+
+How the code is organised and how data flows at runtime. For the maths, see
+[optimization-model.md](optimization-model.md). For why things are the way they are, see
+[../decisions.md](../decisions.md).
+
+## Layers
+
+```
+com.fastarceuuslibrary
+├── core/                 pure Java, no RuneLite types; unit-tested headlessly
+│   ├── LibraryData       353 bookcase slots, 5 sequences, coordinate lookups
+│   ├── Book, Customer    the 16 books (15 requestable) and the 3 customers
+│   ├── Layout            (sequence, offset) → which book is in which slot
+│   ├── LayoutTracker     candidate elimination over all 1,765 layouts
+│   ├── nav/              collision grid, stairs/railings, Dijkstra distance fields
+│   ├── solver/           route costs, Held-Karp, trip table, MDP solver, evaluators
+│   └── plan/             turns (player state + solved policy) into a concrete route
+└── (plugin layer)        RuneLite glue: events, background service, overlays, config
+    ├── FastArceuusLibraryPlugin
+    ├── RouteService
+    ├── RouteOverlay, RouteMinimapOverlay, RouteInfoOverlay
+    └── FastArceuusLibraryConfig
+```
+
+`core` never touches the client. Everything in it can run in a unit test or the offline
+`StrategyAnalysis` tool, so the optimiser is tested against the same code the plugin runs.
+
+## Static data (shipped in `src/main/resources`)
+
+| File | Contents | Source |
+|---|---|---|
+| `collision_25_59.bin` | Collision flags for region 25_59, planes 0-2 | Skretzo/shortest-path (BSD-2) |
+| `transports.tsv` | Staircases and Agility railings with level requirements | Shortest Path + mejrs crowdsourced data, verified against object placements |
+
+Bookcase coordinates and book sequences are compiled into `LibraryData` (from RuneLite's Kourend
+Library plugin, BSD-2). See `THIRD_PARTY_NOTICES.md`.
+
+## Runtime data flow
+
+```
+ game events ──► FastArceuusLibraryPlugin ──► LayoutTracker
+ (client thread)        │                         │ solved layout
+                        │ PlayerState             ▼
+                        └──────────────► RouteService ──► fal-solver thread
+                                              │             LibraryGraph (cached per movement settings)
+                                              │             RouteCosts → TripTable → PolicySolver
+                                              │             = Solution (once per layout + settings)
+                                              │
+                                              └─────────► fal-planner thread
+                                                            Planner.plan(state) + path tracing
+                                                            = Snapshot (volatile, immutable)
+                                                                   │
+ overlays (render thread) ◄────────────────────────────────────────┘
+```
+
+1. **Observation (client thread).** The plugin listens to menu clicks on bookshelves, the
+   search animation, the item box that shows a found book, "nothing useful" chat, inventory
+   changes, customer chat-head dialogue, NPC spawns, and the reshuffle chat message. It keeps
+   a `LayoutTracker` and the player's state: tile, carried books, current request, and the
+   customer last helped.
+2. **Solve (background, once per layout).** When the tracker settles on a layout, or the
+   timing settings change, `RouteService` cancels any running solve and starts a new one on the
+   `fal-solver` thread. It builds the 15 × 15 + customer distance matrices from cached
+   distance fields, then the trip table, then runs the average-cost MDP solver (~2-3 s). The
+   solver uses a small low-priority daemon pool sized by the "Solver threads" setting.
+3. **Plan (background, per state change).** Every state change schedules a plan on the
+   `fal-planner` thread. Requests are coalesced, so only the newest state is planned. The
+   planner runs Held-Karp from the player's actual tile and scores each candidate trip using the
+   solved values. Until the solve finishes it falls back to "collect everything missing".
+   The result, including traced tile paths, is published as one immutable `Snapshot`.
+4. **Render.** Overlays read the latest `Snapshot`. They draw the path, numbered bookcase
+   highlights, customer highlights, stair and railing labels, minimap dots, and the info panel.
+   Nothing heavy runs on the client or render threads.
+
+## Threads and safety
+
+- Client-thread code reads game state and calls `RouteService.update(...)`, which only
+  compares settings and submits tasks.
+- Solver and planner tasks use immutable inputs (`Layout`, `RouteCosts`, `PlayerState`) and
+  publish results through a `volatile` snapshot reference.
+- A solve checks a cancellation flag between sweeps, so a reshuffle or settings change abandons
+  stale work quickly.
+- Executors are daemon threads and are shut down in `shutDown()`.
+
+## Testing
+
+| Test | Checks |
+|---|---|
+| `LibraryDataTest` | Slot count, sequences are permutations, duplicated bookcases, every layout places every book |
+| `LayoutTrackerTest` | Convergence from random searches, carried-book tolerance, restart on contradiction |
+| `NavGraphTest` | Every bookcase reachable with one search tile, middle ring only via the top floor, railings one-way, walk = 2 × run |
+| `HeldKarpTest` | Matches brute-force permutation search, reconstructed order achieves the cost, allowed-mask restriction |
+| `PolicySolverTest` | Tight span bounds, zero-travel sanity case, optimal ≤ every baseline, exact evaluation and Monte Carlo agree |
+| `PlannerTest` | Fetch plans match the solved policy, held request delivered immediately, last-helped customer skipped, heuristic fallback |
+
+Offline tools in `src/test/java/.../tools/` (`MapDump`, `GeometryCheck`, `SolveBenchmark`,
+`StrategyAnalysis`) reuse `core` for research and to generate the reports in
+[../analysis/](../analysis/).
