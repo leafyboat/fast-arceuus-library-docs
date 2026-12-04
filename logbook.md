@@ -69,3 +69,16 @@ Chronological notes on progress, findings and open questions. Newest at the bott
 ### Open questions (carried over)
 - In-game confirmation of the search, stair and railing tick costs, and of the dialogue detection strings.
 - Whether requests are uniformly distributed.
+
+### First in-game test: request not detected
+- Symptom: with an active request from Gracklebone, the plugin said "ask Villia".
+- Cause: the client log showed the dialogue *was* read ("Speech of King Byrne I, on the occasion of his
+  coronation."), but `Book` only knew short names ("Byrnes Coronation Speech"). The lookup failed, so the
+  plugin assumed there was no request. The full titles are now taken from RuneLite's Kourend Library plugin.
+- Second gap: a request made before the plugin started was never seen, and "no request seen" was
+  treated as "no request". Added `RequestTracker` (D-010). It has an unknown state, uses the
+  "helping someone else" lines and saves state per profile. Exact customer lines come from the OSRS
+  Wiki transcripts for Villia, Professor Gracklebone and Sam.
+- Jagex account login in the dev client: use the built-in **Jagex Accounts** sidebar panel. The legacy
+  `~/.runelite/credentials.properties` held stale tokens (401), so it was removed.
+- 41 unit tests pass.

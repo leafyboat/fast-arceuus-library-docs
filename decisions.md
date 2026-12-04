@@ -70,10 +70,23 @@ Solving takes a couple of seconds after the layout is found. During that window 
 
 ## D-010: Detect requests and deliveries from dialogue text, not from varbits
 
-Customer requests and thanks are read from the chat-head dialogue widget (the same signal RuneLite's
-Kourend Library plugin uses). There's no documented varbit for the active request. Deliveries are
-confirmed by the thank-you lines. The last-helped customer is recorded so the planner never sends the
-player back to them. All of this is read-only and stays within [compliance.md](compliance.md).
+There's no game variable for the active request (varbits 4912-4915, `ZEAH_LIBRARY_*`, track quest
+progress), so `RequestTracker` reads the customer chat-head dialogue:
+
+- A request or reminder line names the book by its **full title** ("Speech of King Byrne I, on the
+  occasion of his coronation."). Titles are matched as substrings of the tag-stripped text, ignoring
+  case, line breaks and the final full stop. Short names like "Byrnes Coronation Speech" never appear
+  in dialogue.
+- Thank-you lines on delivery clear the request and record the last customer helped.
+- "You're helping someone else" lines prove a request exists from one of the *other* customers.
+- "Thanks for finding my book" lines rule that customer out.
+
+A request can predate the plugin (made earlier or on another client). Until dialogue reveals it, the
+request is **unknown**. The planner then shows no route and asks the player to talk to the
+candidate customers, rather than wrongly sending them to a new one. The state is saved per RuneScape
+profile, so a request survives logging out, and it's kept across world hops because a request belongs
+to the player, not the world. Stale saved state corrects itself on the next contradicting line.
+All of this is read-only and stays within [compliance.md](compliance.md).
 
 ## D-011: Agility railings depend on the player's real Agility level
 
