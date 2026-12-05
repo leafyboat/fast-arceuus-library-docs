@@ -180,7 +180,10 @@ the potion until it looked like a different item.
 - **Reward books.** Reading a Book of Arcane Knowledge takes about two ticks (the user's log shows
   reads a second apart) and doesn't stop the player running, so reading on the way somewhere costs
   nothing. It does hold back a bookcase search until the reading stops (measured 2026-12-04, see
-  game-mechanics.md), so the reading should stop a couple of ticks before the bookcase. The books are highlighted for a whole **fetch trip**: from when the route has a bookcase to
+  game-mechanics.md). Turning the highlight off a couple of ticks before each bookcase was considered
+  and rejected by the user: a highlight that switches on and off mid-trip is more confusing than the
+  few ticks it would save. What matters is that quick back-to-back turn-ins never light it up, and a
+  lap does. The books are highlighted for a whole **fetch trip**: from when the route has a bookcase to
   search for a book until the player next talks to a customer. Short hops between customers don't
   count. They're also highlighted, with an info-box line, when the free inventory slots are fewer than
   the books the route still picks up. Each book is a separate unstackable item, so unread rewards
