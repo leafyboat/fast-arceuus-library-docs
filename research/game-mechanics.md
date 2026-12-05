@@ -47,6 +47,33 @@ From RuneLite's `Library.java` (Abex, BSD-2):
 - Searching a bookcase: the player does animation `HUMAN_PICKUPTABLE` (832) and gets either an item
   box showing the book (`InterfaceID.Objectbox.ITEM`) or the game message *"You don't find anything
   useful here."*
+- A book the player already holds **still shows up**: *"You find: A letter from Lord Hosidius to the
+  Council of Elders. You already have a copy."* (user's session log, 2026-12-04). Varlamore Envoy showed
+  the same way for that player, who holds a copy. Players who haven't started its quest may find nothing
+  there (RuneLite's plugin tolerates an empty result at the Envoy's bookcase).
+
+## Rewards and inventory
+
+- The reward per delivery is a *Book of Arcane Knowledge* (item 13513, `ItemID.ARCEUUS_LIBRARY_REWARD`):
+  not stackable, can't be banked, 0.2 kg, options Read and Destroy. Reading gives Magic XP of
+  15 × level or Runecraft XP of 5 × level (raised from 11× and 4× on 10 Jan 2024) and uses up the book.
+  In the user's log, consecutive reads finish about a second apart ("You learn some secrets of
+  Magic."). The user reports reading while running to the next stop. (OSRS Wiki, Book of Arcane Knowledge.)
+- Dark manuscripts were removed on 10 Jan 2024 along with Kourend Favour. (OSRS Wiki, Dark manuscript.)
+- Library books can't be banked and the drop trick doesn't work, so every book held takes its own slot.
+
+## Run energy
+
+From the OSRS Wiki *Energy* page (8 Jan 2025 run energy changes) and the potion pages:
+
+- Energy runs 0-10,000 units, shown as a percentage. `Client.getEnergy()` returns the units.
+- Running drains `(60 + 67 × clamp(weight, 0, 64) / 64) × (1 − agility / 300)` units per tick. A stamina
+  effect cuts that to 30%. At Agility 99 and 10 kg that's about 0.47% per tick.
+- Not running regenerates `floor(agility / 10) + 15` units per tick (24 at 99), 1.3× with full graceful.
+- Stamina potion: 20% per dose, and 70% less drain for 2 minutes. Another dose resets the timer to 2
+  minutes; it doesn't extend it. `VarbitID.STAMINA_ACTIVE` (25) is 1 while it runs.
+- Super energy: 20% per dose. Energy potion: 15% per dose (10% before 19 Aug 2026). Barbarian mixes
+  (`BRUTAL_*` item ids) restore the same as their potion, in 2 doses.
 
 ## Detecting requests
 
@@ -88,6 +115,9 @@ book", "please accept a token of my thanks." or "Thanks, I'll get on with readin
 ## Sources
 
 - OSRS Wiki: [Arceuus Library](https://oldschool.runescape.wiki/w/Arceuus_Library),
+  [Book of Arcane Knowledge](https://oldschool.runescape.wiki/w/Book_of_Arcane_Knowledge),
+  [Energy](https://oldschool.runescape.wiki/w/Energy), [Stamina potion](https://oldschool.runescape.wiki/w/Stamina_potion),
+  [Super energy](https://oldschool.runescape.wiki/w/Super_energy), [Energy potion](https://oldschool.runescape.wiki/w/Energy_potion),
   [Sam](https://oldschool.runescape.wiki/w/Sam), [Villia](https://oldschool.runescape.wiki/w/Villia),
   [Professor Gracklebone](https://oldschool.runescape.wiki/w/Professor_Gracklebone), customer dialogue
   transcripts, [Railing (Arceuus Library)](https://oldschool.runescape.wiki/w/Railing_(Arceuus_Library)).

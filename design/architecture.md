@@ -13,6 +13,8 @@ com.fastarceuuslibrary
 │   ├── Book, Customer    the 16 books (15 requestable) and the 3 customers
 │   ├── Layout            (sequence, offset) → which book is in which slot
 │   ├── LayoutTracker     candidate elimination over all 1,765 layouts
+│   ├── SearchGuide       which bookcase to search next while the layout is unknown (D-014)
+│   ├── InventoryAdvice   when to read reward books, which potion to drink (D-016)
 │   ├── nav/              collision grid, stairs/railings, Dijkstra distance fields
 │   ├── solver/           route costs, Held-Karp, trip table, MDP solver, evaluators
 │   └── plan/             turns (player state + solved policy) into a concrete route
@@ -20,6 +22,7 @@ com.fastarceuuslibrary
     ├── FastArceuusLibraryPlugin
     ├── RouteService
     ├── RouteOverlay, RouteMinimapOverlay, RouteInfoOverlay
+    ├── InventoryAdviceOverlay
     └── FastArceuusLibraryConfig
 ```
 
@@ -68,10 +71,16 @@ Library plugin, BSD-2). See `THIRD_PARTY_NOTICES.md`.
    `fal-planner` thread. Requests are coalesced, so only the newest state is planned. The
    planner runs Held-Karp from the player's actual tile and scores each candidate trip using the
    solved values. Until the solve finishes it falls back to "collect everything missing".
-   The result, including traced tile paths, is published as one immutable `Snapshot`.
+   While the layout is still unknown it instead asks `SearchGuide` for the bookcase to search
+   next (one forward Dijkstra from the player, then a pass over the candidate layouts) and plans
+   a single "explore" stop. The result, including traced tile paths, is published as one
+   immutable `Snapshot`.
 4. **Render.** Overlays read the latest `Snapshot`. They draw the path, numbered bookcase
    highlights, customer highlights, stair and railing labels, minimap dots, and the info panel.
    Nothing heavy runs on the client or render threads.
+5. **Inventory hints (client thread, once a tick).** The plugin reads the inventory, run energy
+   and the stamina varbit, and the distance to the next stop from an already-cached field.
+   `InventoryAdvice` then decides whether to highlight reward books and which potion slot to box.
 
 ## Threads and safety
 
@@ -88,7 +97,9 @@ Library plugin, BSD-2). See `THIRD_PARTY_NOTICES.md`.
 | Test | Checks |
 |---|---|
 | `LibraryDataTest` | Slot count, sequences are permutations, duplicated bookcases, every layout places every book |
-| `LayoutTrackerTest` | Convergence from random searches, carried-book tolerance, restart on contradiction |
+| `LayoutTrackerTest` | Convergence from random searches, what an empty search rules out, restart on contradiction |
+| `SearchGuideTest` | Starting forecast, nearest-first on equal information, never re-suggesting a searched bookcase, finding every sampled layout from Villia |
+| `InventoryAdviceTest` | Potion recognition, threshold, stamina-first, fewest doses, overflow, when to read reward books |
 | `NavGraphTest` | Every bookcase reachable with one search tile, middle ring only via the top floor, railings one-way, walk = 2 × run |
 | `HeldKarpTest` | Matches brute-force permutation search, reconstructed order achieves the cost, allowed-mask restriction |
 | `PolicySolverTest` | Tight span bounds, zero-travel sanity case, optimal ≤ every baseline, exact evaluation and Monte Carlo agree |

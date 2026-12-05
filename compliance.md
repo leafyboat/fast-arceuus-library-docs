@@ -10,10 +10,13 @@ change must be checked against it.**
 
 - **Reads** information the client already shows the player: the result of their own bookcase searches
   (item box or "You don't find anything useful here."), customer dialogue text, their inventory, their
-  position, and the book-shift chat message.
+  position, the book-shift chat message, their run energy and whether a stamina potion is active (both
+  shown on the run orb).
 - **Computes** routes locally from shipped static data (map collision, stairs).
-- **Draws** overlays (tiles, path lines, labels) and an info box. The scope is the same as RuneLite's
-  built-in Kourend Library plugin and the Hub's Shortest Path plugin.
+- **Draws** overlays (tiles, path lines, labels), an info box, and boxes around inventory items (reward
+  books to read, a potion to drink). The scope is the same as RuneLite's built-in Kourend Library plugin,
+  the Hub's Shortest Path plugin, and RuneLite's Inventory Tags. The player still clicks the item; the
+  plugin never changes its menu entries.
 
 ## What it never does
 

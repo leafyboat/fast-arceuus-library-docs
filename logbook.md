@@ -122,3 +122,24 @@ Chronological notes on progress, findings and open questions. Newest at the bott
 - Layout memory was written to config on every found book (57 writes in a 19-minute session). It's
   now written at most once a minute, plus on logout or hop. A new layout or a shuffle is still saved
   at once. 53 tests pass.
+
+### Guided search, reward books, potions (2026-12-04)
+- Asked for: optimised guidance while finding the layout; highlighting reward books when there's time
+  to read them on the way; highlighting energy potions below a threshold.
+- **Guided search (D-014).** `SearchGuide` picks the bookcase with the most information per tick.
+  `tools/SearchGuideCompare` compared five rules over 253 layouts × 11 starts. The chosen rule finds the
+  layout in 59 ticks (35 s) on average, against 64 for "nearest bookcase" and 75 for an index-order
+  sweep. That overturns the earlier note that sweeping by index is best: it needs about as many
+  searches but walks much further. Looking ahead (a rollout of the best 6) gained only half a tick.
+- **Held books show up (D-015).** The simulator first suggested that finding the layout while holding 11
+  books takes ~240 ticks, because the tracker treated a held book's bookcase as possibly empty. The
+  user's log disproves that premise ("You find: ... You already have a copy."), and RuneLite's plugin
+  agrees. The tolerance is gone, so empty searches now rule out more.
+- The same log shows the user's 26 empty searches and 2 finds to locate the layout after a fresh login
+  (about 80 s). The guide averages about 14 searches and 35 s from scratch.
+- **Inventory hints (D-016).** Game facts checked on the OSRS Wiki: energy potions restore 15% since
+  19 Aug 2026, a second stamina dose only resets its 2-minute timer, and dark manuscripts are gone.
+  Extended stamina and extreme energy potions aren't in RuneLite API 1.13.9, so they aren't recognised
+  yet.
+- Added `NavGraph.distancesFrom` (forward Dijkstra) for the guide's travel times. A test checks it
+  against the backward fields, including the one-way railing jumps. 65 tests pass.

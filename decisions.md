@@ -123,3 +123,68 @@ A wrong restore costs one wasted trip, because the first contradicting search re
 Stored in global config (not per account) for the eight most recent worlds. A new layout or a shuffle
 is saved straight away. Re-confirmations (every found book) are saved at most once a minute, and
 always on logout or hop, so a client crash costs at most a minute of trust.
+
+## D-014: Guide the layout search by information per tick
+
+Before the layout is known, the plugin used to shade bookcases by their chance of holding a book and
+left the order to the player. Now it also picks the next bookcase and draws the path to it
+(`SearchGuide`). Every remaining candidate layout predicts what a search would show: a particular book
+or nothing. The guide scores each unsearched bookcase by the information its result carries (the
+entropy of those predictions, in bits) divided by the half-ticks to walk there and search it, and takes
+the best.
+
+Measured with `tools/SearchGuideCompare` over 253 layouts and 11 starting points (the three customers
+and bookcases on every floor), running at Agility 99 with 2-tick searches. Time is until the layout is
+known:
+
+| Rule | Mean | p90 | Searches | First book found after |
+|---|---|---|---|---|
+| Information per tick (chosen) | 59 ticks (35 s) | 96 | 14.1 | 44 ticks |
+| Chance of a book per tick | 63 ticks | 102 | 14.2 | 44 ticks |
+| Nearest bookcase that might hold a book | 64 ticks | 108 | 16.1 | 47 ticks |
+| Sweep in bookcase index order | 75 ticks | 108 | 14.2 | 59 ticks |
+| Information per tick, plus a rollout of the best 6 once ≤ 40 layouts remain | 59 ticks | 94 | 14.0 | 44 ticks |
+
+Finding the first book takes most of the time, and there every rule except the index sweep does about
+the same, because they all go for nearby bookcases with a fresh chance. The gain comes after the first
+find, when about five layouts remain: the information rule goes for the nearest bookcase that tells
+them apart rather than the likeliest one. The index sweep wastes walking: neighbouring indices are
+often on the far side of a wall. The rollout gains half a tick, which doesn't justify the extra
+complexity.
+
+The guide re-picks after every search result, from where the player is standing. It doesn't re-pick
+while the player walks, so the target doesn't jump around.
+
+## D-015: A held book still shows up when its bookcase is searched
+
+The tracker used to treat an empty search as possibly "a book you're already holding", so empty
+results at those bookcases ruled nothing out. The user's own session log settles it: searching shows
+*"You find: A letter from Lord Hosidius to the Council of Elders. You already have a copy."* RuneLite's
+Kourend Library plugin also resets on any unexpected empty except Varlamore Envoy. So an empty result
+now rules out every layout with a requestable book in that bookcase. Varlamore Envoy keeps its
+exception, because it only shows up for players who have started its quest. The user's log shows it
+for a player who has.
+
+This matters most after a reshuffle mid-session, when the player is holding ten or more books. Under
+the old rule, finding the layout from scratch while carrying 11 books took about 4 times as long in
+simulation (~240 ticks against ~59).
+
+## D-016: Inventory hints: read reward books on long runs, drink at a threshold
+
+Two hints, both drawn as a box around inventory items (`InventoryAdvice`, `InventoryAdviceOverlay`):
+
+- **Reward books.** Reading a Book of Arcane Knowledge takes about two ticks (the user's log shows
+  reads a second apart) and doesn't stop the player running. So reading costs nothing if it's done on
+  the way somewhere. The books are highlighted while the player is moving and at least *N* tiles of
+  running (default 8, about two books' worth) from the next stop. The highlight goes away near the stop,
+  so the player isn't still reading when it's time to click the bookcase. They're also highlighted, with
+  an info-box line, when the free inventory slots are fewer than the books the current trip still picks
+  up. Each book is a separate unstackable item, so unread rewards would otherwise block the route.
+- **Energy potions.** Nothing until run energy drops below a threshold (default 30%). Drinking later
+  never wastes a dose, as long as the player doesn't run out, and staying near full energy wastes
+  natural regeneration. Then a stamina potion if its effect isn't running (`VarbitID.STAMINA_ACTIVE`),
+  otherwise the biggest restore that won't overflow 100%: super energy (20%), then energy (15%), then
+  stamina. A second stamina dose only resets the 2-minute timer. Within a kind, the item with the
+  fewest doses is picked, to free a slot sooner. Barbarian mixes count as their potion.
+
+Both are config options under **Inventory**, with the threshold, the run length and the colour.

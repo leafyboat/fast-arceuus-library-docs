@@ -50,12 +50,12 @@ that a delivered book is asked for again more often. The data doesn't justify a 
 
 ## Worth adopting
 
-- **Guided search while the layout is unknown.** We shade likely bookcases but draw no path until the
-  layout is known. A path to the next bookcase to search would help, ideally one that sweeps by index
-  (about 13 searches to the first find, versus about 22 in random order).
-- **Full inventory.** Our planner assumes there is always room for up to 15 books. A "read your reward
-  books" prompt, or limiting trips to the free slots, would cover inventories filled with other items
-  or unread rewards.
+- **Guided search while the layout is unknown.** Done (D-014): the plugin now draws a path to the
+  bookcase whose search narrows the layout down most per tick. In simulation that beats both "nearest
+  bookcase" and an index-order sweep. The sweep finds the first book in about as many searches but
+  walks much further.
+- **Full inventory.** Done (D-016): reward books are highlighted when the free slots are fewer than
+  the books the trip still needs, and on long runs, where reading costs no time.
 - **Learning from the live scene.** Their collision data and staircase landings come from the game, so
   they survive a map change; ours are baked in (`tools/MapDump`). That's a robustness trade-off, not a
   speed one.
