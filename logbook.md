@@ -149,3 +149,7 @@ Chronological notes on progress, findings and open questions. Newest at the bott
   highlighted until it's drunk; reward books are highlighted for a whole fetch trip (first bookcase
   to search until the next customer), as the user suggested, instead of on long legs. The
   "Read on runs of (tiles)" setting is gone. 66 tests pass.
+- Confirmed in game: the user reports all three features "working great". In a 7.5-minute session on
+  world 538, the remembered layout was restored at login, 20 reward books were read, and the log shows
+  no errors from this plugin. The only exception came from RuneLite's NPC Aggression Timer plugin, at
+  login.
