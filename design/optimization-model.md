@@ -7,6 +7,14 @@ Every delivered book earns the same reward (one Book of Arcane Knowledge), so th
 process* (MDP). A finite-horizon "fastest next book" objective would be greedy and would never pay for
 stockpiling.
 
+The policy is solved for one layout and depends on the player's state (customer, books held, request,
+position), not on an average over layouts. What it averages over is what the client can't show: the
+next requests. Real sessions end, which the long-run objective ignores. Solved exactly for a session of
+K books, the optimum that knows the end gains a fixed ~49 ticks (~1.5 books) at any length beyond about
+20 books. All of it comes in the last books, where it stops stockpiling. See
+[state-factors](../analysis/state-factors.md) and [decisions](../decisions.md) D-018 for this and the
+other player-state factors.
+
 ## Why it's tractable
 
 The problem looks NP-hard (it contains the travelling salesman problem), but the instance is tiny and fixed:
@@ -96,5 +104,6 @@ the rest of an optimal plan stays optimal while you follow it.
 | Customer just helped can't be asked next | If false, the optimum can only improve (the model is conservative) |
 | A bookcase is searched from one fixed tile | Every library bookcase has exactly one accessible side, so no error |
 | Customers stand at their spawn tile | They wander within r = 3, a few tiles of error per visit |
-| Constant search, stair and jump times | Measured tick-perfect values (D-017), all configurable. Dialogue time is constant per book (3 lines, a tick each), so it doesn't change the policy |
-| Always running | Configurable; walking doubles step cost |
+| Constant search, stair and jump times | Measured tick-perfect values (D-017), all configurable. Dialogue time is constant per book (3 lines, a tick each), so it doesn't change the policy. Neither does search time: every book collected is delivered, so it's one search per book |
+| Always running | Configurable; walking doubles step cost. Out of energy, every tile and standing tick costs the same fraction of its walking time, so the walking policy is optimal; the running policy is within 0.2% of it (D-018) |
+| Play never stops | A session of known length gains ~1.5 books at its end (D-018) |

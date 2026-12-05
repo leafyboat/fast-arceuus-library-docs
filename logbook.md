@@ -182,3 +182,17 @@ Chronological notes on progress, findings and open questions. Newest at the bott
   unchanged since 10 Jan 2024.
 - Removed the README's notes on informal play sessions: they weren't controlled measurements.
 - Added `CLAUDE.md` with the project's working rules for Claude.
+
+### Player-state factors (2026-12-05)
+- Asked for: the plugin minimises the long-run time per book for the current layout. Does that hurt a
+  session of an hour? Should Agility, potions and anything else the client shows feed the solve, so
+  it's optimal for the player's actual state rather than an average?
+- New `tools/StateFactors`: the exact optimum for a session of exactly K books by backward induction,
+  and policies solved under other conditions played against each other. Report in
+  analysis/state-factors.md.
+- Session end: a fixed ~49 ticks (~1.5 books) per session at any length beyond about 20 books, 0.8% of
+  an hour. Agility: 2.6% if ignored, already modelled. Out of energy: the best policy is the walking
+  one, within 0.2% of the running one, though the rate drops to about 147 books/hour. Search speed: no
+  effect on the policy.
+- None of these is worth modelling (D-018). The user judged an end-of-session setting not worth the
+  extra input.

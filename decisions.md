@@ -229,3 +229,35 @@ a search tick about 6 books/hour, a dialogue tick 5, the railing time 1-2 per ex
 
 **Known limit.** Customers wander, but the model sends the player to one fixed tile per customer. Legs
 to and from a customer can be a few ticks longer or shorter than modelled.
+
+## D-018: One long-run policy per layout; session length, run energy and action speed stay out
+
+The question was whether a policy that minimises the long-run time per book suits a session of an hour,
+and which other parts of the player's state the client can show should feed the solve. The solve
+already depends on the layout, the books held, the request, the customer, the player's tile and the
+Agility level. `tools/StateFactors` checks the rest the same way: solve with the factor, then play the
+policy that ignores it under the same conditions
+([state-factors](analysis/state-factors.md), 24 layouts at Agility 99).
+
+- **Session length.** The exact optimum for a session of exactly K books, found by backward induction,
+  beats the plugin's policy by a fixed ~49 ticks (~1.5 books) at any length beyond about 20 books.
+  That's 0.8% of an hour. All of it comes in the last books, where knowing the end means no longer
+  stockpiling: it finishes holding ~7 books instead of ~11. The client can't show when the player will
+  stop, and the user judged an "end of session" setting not worth the extra input.
+- **Agility.** Already modelled (D-011). Following the Agility 99 policy without railings costs 2.6%;
+  Agility 52 against 62 costs 0.1%. Above 62 nothing changes in the model.
+- **Run energy and potions.** Without a stamina effect, the policy drains about 7% energy per book at
+  Agility 99 and 0 kg, so a full bar lasts ~14 books. Once energy runs out, regeneration limits running,
+  and every tile and standing tick then costs the same fraction of its walking time. So the walking
+  policy is optimal, and the running policy is within 0.2% of it (at most 0.35%). Energy sets the speed,
+  147-153 books/hour against 182, not the route. It stays out of the solve; the potion hint (D-016) is
+  what helps.
+- **Search or reaction time per bookcase.** No effect on the policy. Every book collected is delivered,
+  so search time is a fixed cost per book, like dialogue. 4- and 5-tick searches give the same policy.
+- **Not measured.** Free inventory slots: the policy holds 14 or more books at 11% of requests, which
+  matters only in a crowded inventory, and the reward-book hint covers it. Where the customer is
+  standing right now: the model uses the spawn tile (D-017, known limit). Time to the next reshuffle:
+  held books carry over to the new layout.
+
+Averaging stays only over what the client can't show: the next requests and where customers will
+wander.
