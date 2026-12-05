@@ -15,6 +15,7 @@ com.fastarceuuslibrary
 │   ├── LayoutTracker     candidate elimination over all 1,765 layouts
 │   ├── SearchGuide       which bookcase to search next while the layout is unknown (D-014)
 │   ├── InventoryAdvice   when to read reward books, which potion to drink (D-016)
+│   ├── Timing            measured tick-perfect action times, the defaults (D-017)
 │   ├── nav/              collision grid, stairs/railings, Dijkstra distance fields
 │   ├── solver/           route costs, Held-Karp, trip table, MDP solver, evaluators
 │   └── plan/             turns (player state + solved policy) into a concrete route
@@ -23,6 +24,7 @@ com.fastarceuuslibrary
     ├── RouteService
     ├── RouteOverlay, RouteMinimapOverlay, RouteInfoOverlay
     ├── InventoryAdviceOverlay
+    ├── TimingLog         tick-stamped moves, clicks and messages, debug logging only (D-017)
     └── FastArceuusLibraryConfig
 ```
 
@@ -106,5 +108,7 @@ Library plugin, BSD-2). See `THIRD_PARTY_NOTICES.md`.
 | `PlannerTest` | Fetch plans match the solved policy, held request delivered immediately, last-helped customer skipped, heuristic fallback |
 
 Offline tools in `src/test/java/.../tools/` (`MapDump`, `GeometryCheck`, `SolveBenchmark`,
-`StrategyAnalysis`) reuse `core` for research and to generate the reports in
-[../analysis/](../analysis/).
+`StrategyAnalysis`, `StrategyChart`, `TimingSensitivity`) reuse `core` for research and to generate the
+reports in [../analysis/](../analysis/) and the README chart. `TickTimings` and `PlaylogCheck` read a
+local RuneLite log after a play session: the first measures action times from `TimingLog`, the second
+compares a session with the model for the same requests.

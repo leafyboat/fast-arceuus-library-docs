@@ -107,10 +107,35 @@ book", "please accept a token of my thanks." or "Thanks, I'll get on with readin
 
 - 1 game tick = 0.6 s. Running covers 2 tiles per tick, walking 1. Moves are 8-directional; a
   diagonal step needs both flanking cardinal moves to be open.
-- Stairs: about 2 ticks (Shortest Path's `Duration` column). Railing jump: **assumption** 2-3 ticks.
-- Bookcase search: **assumption** about 2 ticks from arriving to being able to move on.
-- Dialogue (asking for a request, delivering): roughly constant per book. A constant per-book
-  overhead doesn't change which policy is optimal, only the books/hour figure.
+- The player moves once per tick, so a run of an odd number of tiles ends on a whole tick: 5 tiles
+  take 3 ticks, not 2.5. The model rounds every run up to whole ticks (D-017).
+- Dialogue (asking for a request, delivering): constant per book. A constant per-book overhead doesn't
+  change which policy is optimal, only the books/hour figure.
+
+### Action timings (measured 2026-12-04)
+
+Measured from the plugin's tick-stamped timing log (`TimingLog`, read by `tools/TickTimings`) over two
+sessions: 20 searches clicked on the way, 17 stair climbs, 3 top-floor railing jumps, 19 customer
+visits. Each action counts as **time lost compared with running on**: from the tick the player reaches
+the tile they act from, to the tick before their next step, when they click the moment the result
+shows. RuneLite stamps a click with the tick that follows it, so a click stamped *t* can move the
+player on tick *t*.
+
+| Action | What the log shows | Tick-perfect cost |
+|---|---|---|
+| Search a bookcase | The search animation starts 2 ticks after you reach the tile, the result 3 ticks after (20 of 20). Clicking a bookcase you already stand at gives the result 3 ticks after the click. | **3 ticks** |
+| Stairs | You're on the new floor 2 ticks after reaching the stairs (16 of 17). No sign of a lock after landing. | **2 ticks** |
+| Railing jump, top floor | 2 ticks to step onto the railing, 2 to climb over (animation 839), then 2 per floor dropped (14476, 14477). You land 8 ticks after reaching the railing (3 of 3); a landing animation (14478) runs 3 more ticks but you can move during it. | **8 ticks** |
+| Railing jump, middle floor | Not measured directly; the same stages with one floor to drop. | **6 ticks** |
+| Customer dialogue | The first line shows 1 tick after you reach the customer, each next line 1 tick after you continue. A book always takes 3 lines: the request, your answer, the thanks. That's one visit if you hold the book, two otherwise. | **3 ticks per book** |
+
+What a human adds on top: in the user's play each action took about one tick more (search 4, stairs 3,
+dialogue 5.2 per book), mostly reacting to a new floor or a result.
+
+**Reading delays a search.** Clicking "Read" on a Book of Arcane Knowledge while arriving at a bookcase
+held the search back until the reading stopped: the player reached the bookcase on tick 298 and the
+search started on 304, the tick after the last read message. Reading while running costs nothing;
+reading as you arrive does.
 
 ## Sources
 

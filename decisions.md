@@ -134,16 +134,17 @@ entropy of those predictions, in bits) divided by the half-ticks to walk there a
 the best.
 
 Measured with `tools/SearchGuideCompare` over 253 layouts and 11 starting points (the three customers
-and bookcases on every floor), running at Agility 99 with 2-tick searches. Time is until the layout is
-known:
+and bookcases on every floor), running at Agility 99 with the measured action times (D-017: 3-tick
+searches, runs in whole ticks; the first comparison used 2-tick searches and gave 59 ticks for the
+chosen rule, with the same ranking). Time is until the layout is known:
 
 | Rule | Mean | p90 | Searches | First book found after |
 |---|---|---|---|---|
-| Information per tick (chosen) | 59 ticks (35 s) | 96 | 14.1 | 44 ticks |
-| Chance of a book per tick | 63 ticks | 102 | 14.2 | 44 ticks |
-| Nearest bookcase that might hold a book | 64 ticks | 108 | 16.1 | 47 ticks |
-| Sweep in bookcase index order | 75 ticks | 108 | 14.2 | 59 ticks |
-| Information per tick, plus a rollout of the best 6 once ≤ 40 layouts remain | 59 ticks | 94 | 14.0 | 44 ticks |
+| Information per tick (chosen) | 79 ticks (47 s) | 126 | 14.0 | 61 ticks |
+| Chance of a book per tick | 83 ticks | 132 | 14.2 | 61 ticks |
+| Nearest bookcase that might hold a book | 84 ticks | 139 | 15.6 | 65 ticks |
+| Sweep in bookcase index order | 94 ticks | 137 | 14.2 | 76 ticks |
+| Information per tick, plus a rollout of the best 6 once ≤ 40 layouts remain | 78 ticks | 125 | 14.0 | 61 ticks |
 
 Finding the first book takes most of the time, and there every rule except the index sweep does about
 the same, because they all go for nearby bookcases with a fresh chance. The gain comes after the first
@@ -178,7 +179,8 @@ the potion until it looked like a different item.
 
 - **Reward books.** Reading a Book of Arcane Knowledge takes about two ticks (the user's log shows
   reads a second apart) and doesn't stop the player running, so reading on the way somewhere costs
-  nothing. The books are highlighted for a whole **fetch trip**: from when the route has a bookcase to
+  nothing. It does hold back a bookcase search until the reading stops (measured 2026-12-04, see
+  game-mechanics.md), so the reading should stop a couple of ticks before the bookcase. The books are highlighted for a whole **fetch trip**: from when the route has a bookcase to
   search for a book until the player next talks to a customer. Short hops between customers don't
   count. They're also highlighted, with an info-box line, when the free inventory slots are fewer than
   the books the route still picks up. Each book is a separate unstackable item, so unread rewards
@@ -198,3 +200,30 @@ followed "moving, and at least 8 tiles from the next stop", which changed from t
 user's words, once it's green it should stay green until they click it.
 
 Both hints are config options under **Inventory**, along with the threshold and the colour.
+
+## D-017: The books/hour figure is a tick-perfect ceiling built on measured action times
+
+The plugin shows a "max books/hour" and the analysis compares strategies by it, so the figure has to
+mean one consistent thing. It now means: the long-run rate of the optimal policy for this layout if
+every action is played tick-perfectly, meaning each click lands on the tick its result shows. Real
+play sits below it, by about one reaction tick per action. That gap is the player's, not the model's,
+and it's the same for every strategy, so comparisons between strategies stay fair.
+
+The action times behind it were guesses (search 2, stairs 2, railing 3, dialogue 6 ticks). They're
+now measured from the plugin's tick-stamped timing log (see game-mechanics.md, "Action timings") and
+live in `core/Timing`: search **3**, stairs **2**, railing jump **6** plus **2** from the top floor,
+dialogue **3** per book. Two model changes came with them:
+
+- **Runs end on whole ticks.** Running covers 2 tiles per tick, so the half-tick unit (D-006) let an
+  odd run finish half way through a tick. Every run is now rounded up to whole ticks where it reaches a
+  transport (inside the search) and where it reaches its stop (`DistanceField`, `distancesFrom`).
+  Rounding up never reorders two times, so Dijkstra stays exact.
+- **A railing jump's cost depends on the floors it drops.** The top-floor jump passes through the
+  middle floor and takes 2 ticks more.
+
+Averaged over 24 layouts at Agility 99 the ceiling went from 177 to 182 books/hour: searches cost a
+tick more, dialogue three ticks less. `tools/TimingSensitivity` shows what each assumption is worth:
+a search tick about 6 books/hour, a dialogue tick 5, the railing time 1-2 per extra 3 ticks.
+
+**Known limit.** Customers wander, but the model sends the player to one fixed tile per customer. Legs
+to and from a customer can be a few ticks longer or shorter than modelled.

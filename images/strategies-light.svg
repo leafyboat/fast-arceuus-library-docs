@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="242" viewBox="0 0 760 242" role="img" aria-labelledby="t d">
+<style>text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}.n{font-variant-numeric:tabular-nums}</style>
+<rect width="760" height="242" rx="8" fill="#ffffff"/>
+<text id="t" x="16" y="26" font-size="16" font-weight="600" fill="#191919">Books per hour by strategy</text>
+<text x="16" y="46" font-size="12.5" fill="#666666">Mean over 24 layouts, Agility 99, tick-perfect play. Every strategy uses the same measured action times.</text>
+<line x1="304.5" y1="58" x2="304.5" y2="208" stroke="#c2c2c2" stroke-width="1"/>
+<text class="n" x="304.5" y="226" font-size="11" text-anchor="middle" fill="#666666">0</text>
+<line x1="404.5" y1="58" x2="404.5" y2="208" stroke="#e7e7e7" stroke-width="1"/>
+<text class="n" x="404.5" y="226" font-size="11" text-anchor="middle" fill="#666666">50</text>
+<line x1="504.5" y1="58" x2="504.5" y2="208" stroke="#e7e7e7" stroke-width="1"/>
+<text class="n" x="504.5" y="226" font-size="11" text-anchor="middle" fill="#666666">100</text>
+<line x1="604.5" y1="58" x2="604.5" y2="208" stroke="#e7e7e7" stroke-width="1"/>
+<text class="n" x="604.5" y="226" font-size="11" text-anchor="middle" fill="#666666">150</text>
+<line x1="704.5" y1="58" x2="704.5" y2="208" stroke="#e7e7e7" stroke-width="1"/>
+<text class="n" x="704.5" y="226" font-size="11" text-anchor="middle" fill="#666666">200</text>
+<text x="292" y="82.0" font-size="13" text-anchor="end" dominant-baseline="central" fill="#191919" font-weight="600">This plugin (optimal policy)</text>
+<path d="M305 72.0H664.0a4 4 0 0 1 4 4V88.0a4 4 0 0 1 -4 4H305Z" fill="#257de0"/>
+<text class="n" x="676.0" y="82.0" font-size="13" dominant-baseline="central" fill="#191919" font-weight="600">182</text>
+<text x="292" y="118.0" font-size="13" text-anchor="end" dominant-baseline="central" fill="#191919">Collect every missing book when forced</text>
+<path d="M305 108.0H644.0a4 4 0 0 1 4 4V124.0a4 4 0 0 1 -4 4H305Z" fill="#9c9c9c"/>
+<text class="n" x="656.0" y="118.0" font-size="13" dominant-baseline="central" fill="#666666">172</text>
+<text x="292" y="154.0" font-size="13" text-anchor="end" dominant-baseline="central" fill="#191919">Grab books near the requested one</text>
+<path d="M305 144.0H562.0a4 4 0 0 1 4 4V160.0a4 4 0 0 1 -4 4H305Z" fill="#9c9c9c"/>
+<text class="n" x="574.0" y="154.0" font-size="13" dominant-baseline="central" fill="#666666">131</text>
+<text x="292" y="190.0" font-size="13" text-anchor="end" dominant-baseline="central" fill="#191919">Fetch only the requested book</text>
+<path d="M305 180.0H520.0a4 4 0 0 1 4 4V196.0a4 4 0 0 1 -4 4H305Z" fill="#9c9c9c"/>
+<text class="n" x="532.0" y="190.0" font-size="13" dominant-baseline="central" fill="#666666">110</text>
+<desc id="d">Mean over 24 layouts, Agility 99, tick-perfect play. Every strategy uses the same measured action times.. This plugin (optimal policy): 182; Collect every missing book when forced: 172; Grab books near the requested one: 131; Fetch only the requested book: 110</desc>
+</svg>

@@ -25,20 +25,21 @@ Arceuus Library. It draws a line to the next bookshelf or customer. Its code was
 ## Route quality, measured
 
 Both plugins' routing was run through our evaluator (`tools/AutopilotCompare`). Settings: agility 99,
-running, 24 layouts spread over all 1,765, 2-tick searches and 6 ticks of dialogue per book.
-Library Autopilot's choices were modelled as described above, but with every trip walked in the best
-order. That makes these figures an upper bound for it.
+running, 24 layouts spread over all 1,765, tick-perfect play with the measured action times (D-017:
+search 3 ticks, dialogue 3 per book, runs rounded up to whole ticks). Library Autopilot's choices were
+modelled as described above, but with every trip walked in the best order. That makes these figures an
+upper bound for it.
 
 | Strategy | Travel ticks/book | Books/hour | Our rate is |
 |---|---|---|---|
-| Fast Arceuus Library (optimal policy) | 27.9 | 177 | — |
-| Library Autopilot, efficient mode, 18-tile detour | 34.7 | 148 | 20% higher |
-| Library Autopilot, efficient mode, 6-tile detour (default) | 41.1 | 127 | 39% higher |
-| Library Autopilot, default | 46.8 | 114 | 55% higher |
+| Fast Arceuus Library (optimal policy) | 29.9 | 182 | — |
+| Library Autopilot, efficient mode, 18-tile detour | 36.5 | 152 | 20% higher |
+| Library Autopilot, efficient mode, 6-tile detour (default) | 43.9 | 128 | 42% higher |
+| Library Autopilot, default | 50.0 | 113 | 61% higher |
 
 The gap comes from two things:
 
-- Planning around what you already hold and what's likely to be requested next. 77% of requests are
+- Planning around what you already hold and what's likely to be requested next. 76% of requests are
   already in inventory under the optimal policy.
 - Choosing the customer, including Sam, by that same long-run cost rather than by alternation.
 

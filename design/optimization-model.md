@@ -36,7 +36,9 @@ See [decisions](../decisions.md) D-003.
 - `trip(c, e, P)`: fastest time from customer `c`, searching every book in `P` (best order, including
   search time), to customer `e`. `trip(c, e, ∅)` is the direct walk. All 9 tables × 2^15 entries come from
   three Held-Karp runs.
-- Time unit: half-ticks (running = 1 per tile; stairs = 4; railing jump = 6; search = 4 by default).
+- Time unit: half-ticks (running = 1 per tile; stairs = 4; railing jump = 12, or 16 from the top floor;
+  search = 6 by default, see `core/Timing`). Each run is rounded up to whole ticks (an even number of
+  half-ticks) where it reaches a transport or a stop, since the player moves once per tick (D-017).
 
 ## Stage structure
 
@@ -94,5 +96,5 @@ the rest of an optimal plan stays optimal while you follow it.
 | Customer just helped can't be asked next | If false, the optimum can only improve (the model is conservative) |
 | A bookcase is searched from one fixed tile | Every library bookcase has exactly one accessible side, so no error |
 | Customers stand at their spawn tile | They wander within r = 3, a few tiles of error per visit |
-| Constant search, stair and jump times | All configurable. Dialogue time is constant per book, so it doesn't change the policy |
+| Constant search, stair and jump times | Measured tick-perfect values (D-017), all configurable. Dialogue time is constant per book (3 lines, a tick each), so it doesn't change the policy |
 | Always running | Configurable; walking doubles step cost |

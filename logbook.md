@@ -153,3 +153,24 @@ Chronological notes on progress, findings and open questions. Newest at the bott
   world 538, the remembered layout was restored at login, 20 reward books were read, and the log shows
   no errors from this plugin. The only exception came from RuneLite's NPC Aggression Timer plugin, at
   login.
+
+### Timing model checked against play (2026-12-04)
+- Asked for: do the model's timing assumptions and its books/hour limit match play? The model should
+  assume tick-perfect play, but its action times should be real.
+- `tools/PlaylogCheck` replays a session's chat log against the model for the same path. With the old
+  guesses, the 55-delivery session on layout 586 ran 170 books/hour against 174 for the same path;
+  the gap sat on legs touching a bookcase. The log's 1-second timestamps can't separate game timing
+  from reaction time, so the plugin got a tick-stamped timing log (`TimingLog`, debug only) and
+  `tools/TickTimings` to read it.
+- Two short sessions measured every action (game-mechanics.md, "Action timings"): search 3 ticks (the
+  model said 2), stairs 2 (as modelled), railing jump 8 from the top floor and 6 from the middle (the
+  model said 3), dialogue 3 per book (the model said 6). The model also let runs end half way through a
+  tick. All fixed in D-017; the defaults now come from `core/Timing`.
+- New ceiling, 24 layouts at Agility 99: 182 books/hour (was 177). Replayed with the new model, the user's
+  long session ran at 96% of the tick-perfect rate for the same path (170 vs 177 books/hour).
+- With the measured times the guided layout search averages 79 ticks (47 s) from scratch, up from 59;
+  the ranking of the search rules is unchanged (D-014). The Library Autopilot comparison and the
+  strategy reports in docs/analysis were rerun too. The README has a performance section with a chart
+  (`tools/StrategyChart`, light and dark SVGs).
+- Found on the way: reading reward books as you reach a bookcase delays the search until you stop
+  (once, 5 ticks). Customers use a "Help" option, not "Talk-to".

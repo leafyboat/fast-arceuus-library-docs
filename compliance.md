@@ -31,7 +31,7 @@ change must be checked against it.**
 | Combat / boss / PvP restrictions | Not applicable (skilling minigame). |
 | Threading rules | Solving runs on a low-priority background executor and never blocks the client thread or `startUp`/`shutDown`. It's cancelled on shutdown. |
 | Config naming | Config group `fastarceuuslibrary` (specific). Keys are never renamed without a migration. |
-| Logging | `log.debug` for diagnostics. `log.info` is never used per tick. |
+| Logging | `log.debug` for diagnostics. `log.info` is never used per tick. The timing log (`TimingLog`) writes the player's own tile, animation, clicks and messages at debug level, only when debug logging is on (as with `./gradlew run`, not for Plugin Hub users by default). It replaces the player's name with "Player", skips clicks on other players, and the logs stay on the user's machine. |
 | Licence | BSD 2-Clause, with third-party data attributed in `THIRD_PARTY_NOTICES.md`. |
 
 ## Development practice
@@ -39,3 +39,5 @@ change must be checked against it.**
 - The assistant building this plugin does **not** operate the game client (no screen automation of
   RuneScape). In-game verification is done by the user via `./gradlew run`.
 - Analysis tooling (`./gradlew analyze`) runs entirely offline on the bundled data.
+- Timing measurements (`tools/TickTimings`, `tools/PlaylogCheck`) read the user's local RuneLite log
+  after they play. Logs are never committed; the docs record aggregates only.
