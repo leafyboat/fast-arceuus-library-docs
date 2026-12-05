@@ -17,16 +17,20 @@ com.fastarceuuslibrary
 │   ├── InventoryAdvice   when to read reward books, which potion to drink (D-016)
 │   ├── Timing            measured tick-perfect action times, the defaults (D-017)
 │   ├── nav/              collision grid, stairs/railings, Dijkstra distance fields
-│   ├── solver/           route costs, Held-Karp, trip table, MDP solver, evaluators
+│   ├── solver/           route costs, Held-Karp, trip table, MDP solver
 │   └── plan/             turns (player state + solved policy) into a concrete route
 └── (plugin layer)        RuneLite glue: events, background service, overlays, config
     ├── FastArceuusLibraryPlugin
     ├── RouteService
     ├── RouteOverlay, RouteMinimapOverlay, RouteInfoOverlay
     ├── InventoryAdviceOverlay
-    ├── TimingLog         tick-stamped moves, clicks and messages, debug logging only (D-017)
     └── FastArceuusLibraryConfig
 ```
+
+Only `src/main` ships. Code used only for research lives in `src/test`: the exact policy evaluator and
+Monte Carlo simulator (`core/solver`), the offline tools (`tools/`), and `TimingLogPlugin`, a
+developer-only companion plugin that `./gradlew run` loads to log tick-stamped moves, clicks and
+messages for the timing tools (D-017, D-019).
 
 `core` never touches the client. Everything in it can run in a unit test or the offline
 `StrategyAnalysis` tool, so the optimiser is tested against the same code the plugin runs.
@@ -65,10 +69,10 @@ Library plugin, BSD-2). See `THIRD_PARTY_NOTICES.md`.
    a `LayoutTracker` and the player's state: tile, carried books, current request, and the
    customer last helped.
 2. **Solve (background, once per layout).** When the tracker settles on a layout, or the
-   timing settings change, `RouteService` cancels any running solve and starts a new one on the
+   movement settings change, `RouteService` cancels any running solve and starts a new one on the
    `fal-solver` thread. It builds the 15 × 15 + customer distance matrices from cached
-   distance fields, then the trip table, then runs the average-cost MDP solver (~2-3 s). The
-   solver uses a small low-priority daemon pool sized by the "Solver threads" setting.
+   distance fields, then the trip table, then runs the average-cost MDP solver (about 3 s) on that one
+   low-priority thread (D-019).
 3. **Plan (background, per state change).** Every state change schedules a plan on the
    `fal-planner` thread. Requests are coalesced, so only the newest state is planned. The
    planner runs Held-Karp from the player's actual tile and scores each candidate trip using the
@@ -108,7 +112,8 @@ Library plugin, BSD-2). See `THIRD_PARTY_NOTICES.md`.
 | `PlannerTest` | Fetch plans match the solved policy, held request delivered immediately, last-helped customer skipped, heuristic fallback |
 
 Offline tools in `src/test/java/.../tools/` (`MapDump`, `GeometryCheck`, `SolveBenchmark`,
-`StrategyAnalysis`, `StrategyChart`, `TimingSensitivity`) reuse `core` for research and to generate the
-reports in [../analysis/](../analysis/) and the README chart. `TickTimings` and `PlaylogCheck` read a
-local RuneLite log after a play session: the first measures action times from `TimingLog`, the second
-compares a session with the model for the same requests.
+`StrategyAnalysis`, `StrategyChart`, `XpChart`, `StateFactors`, `TimingSensitivity`, `AutopilotCompare`,
+`SearchGuideCompare`) reuse `core` for research and to generate the reports in
+[../analysis/](../analysis/) and the README charts. `TickTimings` and `PlaylogCheck` read a local
+RuneLite log after a play session: the first measures action times from `TimingLogPlugin`'s lines, the
+second compares a session with the model for the same requests.

@@ -132,10 +132,10 @@ Chronological notes on progress, findings and open questions. Newest at the bott
   sweep. That overturns the earlier note that sweeping by index is best: it needs about as many
   searches but walks much further. Looking ahead (a rollout of the best 6) gained only half a tick.
 - **Held books show up (D-015).** The simulator first suggested that finding the layout while holding 11
-  books takes ~240 ticks, because the tracker treated a held book's bookcase as possibly empty. The
-  user's log disproves that premise ("You find: ... You already have a copy."), and RuneLite's plugin
+  books takes ~240 ticks, because the tracker treated a held book's bookcase as possibly empty. A
+  session log disproves that premise ("You find: ... You already have a copy."), and RuneLite's plugin
   agrees. The tolerance is gone, so empty searches now rule out more.
-- The same log shows the user's 26 empty searches and 2 finds to locate the layout after a fresh login
+- The same log shows 26 empty searches and 2 finds to locate the layout after a fresh login
   (about 80 s). The guide averages about 14 searches and 35 s from scratch.
 - **Inventory hints (D-016).** Game facts checked on the OSRS Wiki: energy potions restore 15% since
   19 Aug 2026, a second stamina dose only resets its 2-minute timer, and dark manuscripts are gone.
@@ -147,9 +147,9 @@ Chronological notes on progress, findings and open questions. Newest at the bott
   doses), but the filled square looked off-centre and tinted the potion. Both hints also blinked on and
   off. Changes (D-016): the highlight is now the item's own outline; a highlighted potion stays
   highlighted until it's drunk; reward books are highlighted for a whole fetch trip (first bookcase
-  to search until the next customer), as the user suggested, instead of on long legs. The
+  to search until the next customer), as suggested in testing, instead of on long legs. The
   "Read on runs of (tiles)" setting is gone. 66 tests pass.
-- Confirmed in game: the user reports all three features "working great". In a 7.5-minute session on
+- Confirmed in game: all three features work. In a 7.5-minute session on
   world 538, the remembered layout was restored at login, 20 reward books were read, and the log shows
   no errors from this plugin. The only exception came from RuneLite's NPC Aggression Timer plugin, at
   login.
@@ -166,8 +166,8 @@ Chronological notes on progress, findings and open questions. Newest at the bott
   model said 2), stairs 2 (as modelled), railing jump 8 from the top floor and 6 from the middle (the
   model said 3), dialogue 3 per book (the model said 6). The model also let runs end half way through a
   tick. All fixed in D-017; the defaults now come from `core/Timing`.
-- New ceiling, 24 layouts at Agility 99: 182 books/hour (was 177). Replayed with the new model, the user's
-  long session ran at 96% of the tick-perfect rate for the same path (170 vs 177 books/hour).
+- New ceiling, 24 layouts at Agility 99: 182 books/hour (was 177). Replayed with the new model, the
+  long play session ran at 96% of the tick-perfect rate for the same path (170 vs 177 books/hour).
 - With the measured times the guided layout search averages 79 ticks (47 s) from scratch, up from 59;
   the ranking of the search rules is unchanged (D-014). The Library Autopilot comparison and the
   strategy reports in docs/analysis were rerun too. The README has a performance section with a chart
@@ -194,5 +194,17 @@ Chronological notes on progress, findings and open questions. Newest at the bott
   an hour. Agility: 2.6% if ignored, already modelled. Out of energy: the best policy is the walking
   one, within 0.2% of the running one, though the rate drops to about 147 books/hour. Search speed: no
   effect on the policy.
-- None of these is worth modelling (D-018). The user judged an end-of-session setting not worth the
+- None of these is worth modelling (D-018). An end-of-session setting isn't worth the
   extra input.
+
+### Plugin Hub preparation (2026-12-05)
+- Researched the Plugin Hub process: a PR to `runelite/plugin-hub` naming the repo and a commit; CI
+  builds only `src/main` with `build=standard`; an AI review bot works alongside human reviewers and
+  skips plugins over 200k tokens (comments, resources and tests not counted). Ours is far below that.
+- Trimmed what ships (D-019): research code and the timing log moved to `src/test`, the solver runs on
+  one thread, and the timing and thread settings are gone. Tool output is unchanged: the regenerated
+  strategy reports match the committed ones except for the dropped solve-time line.
+- Credits brought in line with the licences: original headers on the files copied from RuneLite,
+  full licence texts in `THIRD_PARTY_NOTICES.md`, a thanks section in the README, and `LICENSE` in the
+  Hub's wording. Added `build=standard` and `version=1.0.0`.
+- Submission checklist and draft PR text in [release.md](release.md).

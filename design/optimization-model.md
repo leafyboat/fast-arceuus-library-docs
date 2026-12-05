@@ -25,7 +25,7 @@ The problem looks NP-hard (it contains the travelling salesman problem), but the
   to be in the state, because every stage starts and ends at a customer.
 - **Action:** any subset of missing books (an exact Held-Karp route) plus the next customer. Searching
   every action of every state is a 3^15-sized subset enumeration per Bellman sweep (~300M cheap ops).
-- A layout is fixed for 80-100 minutes, and solving one takes **~2-3 s** (exact; convergence certified by
+- A layout is fixed for 80-100 minutes, and solving one takes **about 3 s** on one thread (exact; convergence certified by
   span bounds).
 
 ### Why not pre-solve offline?
@@ -74,7 +74,7 @@ h(c, S) + g = 1/15 Σ_r  { R(c, S \ r)                                          
 *Modified policy iteration* (`PolicySolver`):
 
 1. **Improvement sweep:** exact enumeration of every action, recording the greedy choices
-   (`restockChoice[c][S0]`, `forcedChoice[c][r][S]`). It's parallel over customers and requests.
+   (`restockChoice[c][S0]`, `forcedChoice[c][r][S]`).
 2. **Evaluation sweeps** with the policy fixed. Each costs ~1.6M operations, about 1/200 of an improvement sweep.
 3. Stop when `max(Th − h) − min(Th − h) < 1e-3` half-ticks. These two numbers bound the optimal gain
    from below and above, so the stopping rule certifies optimality.

@@ -159,11 +159,11 @@ while the player walks, so the target doesn't jump around.
 ## D-015: A held book still shows up when its bookcase is searched
 
 The tracker used to treat an empty search as possibly "a book you're already holding", so empty
-results at those bookcases ruled nothing out. The user's own session log settles it: searching shows
+results at those bookcases ruled nothing out. A play-session log settles it: searching shows
 *"You find: A letter from Lord Hosidius to the Council of Elders. You already have a copy."* RuneLite's
 Kourend Library plugin also resets on any unexpected empty except Varlamore Envoy. So an empty result
 now rules out every layout with a requestable book in that bookcase. Varlamore Envoy keeps its
-exception, because it only shows up for players who have started its quest. The user's log shows it
+exception, because it only shows up for players who have started its quest. The log shows it
 for a player who has.
 
 This matters most after a reshuffle mid-session, when the player is holding ten or more books. Under
@@ -177,11 +177,11 @@ The outline traces the item's sprite, the way Inventory Tags does. The first ver
 square: item sprites aren't centred in their slot, so the square looked misplaced, and the fill tinted
 the potion until it looked like a different item.
 
-- **Reward books.** Reading a Book of Arcane Knowledge takes about two ticks (the user's log shows
+- **Reward books.** Reading a Book of Arcane Knowledge takes about two ticks (a session log shows
   reads a second apart) and doesn't stop the player running, so reading on the way somewhere costs
   nothing. It does hold back a bookcase search until the reading stops (measured 2026-12-04, see
   game-mechanics.md). Turning the highlight off a couple of ticks before each bookcase was considered
-  and rejected by the user: a highlight that switches on and off mid-trip is more confusing than the
+  and rejected: a highlight that switches on and off mid-trip is more confusing than the
   few ticks it would save. What matters is that quick back-to-back turn-ins never light it up, and a
   lap does. The books are highlighted for a whole **fetch trip**: from when the route has a bookcase to
   search for a book until the player next talks to a customer. Short hops between customers don't
@@ -199,8 +199,8 @@ the potion until it looked like a different item.
 
 The first version blinked. Its potion highlight followed the threshold directly, and energy drains
 while running and regenerates while searching, so it crossed back and forth. Its reward-book highlight
-followed "moving, and at least 8 tiles from the next stop", which changed from tick to tick. In the
-user's words, once it's green it should stay green until they click it.
+followed "moving, and at least 8 tiles from the next stop", which changed from tick to tick. The rule from
+testing: once it's green, it stays green until it's clicked.
 
 Both hints are config options under **Inventory**, along with the threshold and the colour.
 
@@ -243,7 +243,7 @@ policy that ignores it under the same conditions
   beats the plugin's policy by a fixed ~49 ticks (~1.5 books) at any length beyond about 20 books.
   That's 0.8% of an hour. All of it comes in the last books, where knowing the end means no longer
   stockpiling: it finishes holding ~7 books instead of ~11. The client can't show when the player will
-  stop, and the user judged an "end of session" setting not worth the extra input.
+  stop, and an "end of session" setting isn't worth the extra input.
 - **Agility.** Already modelled (D-011). Following the Agility 99 policy without railings costs 2.6%;
   Agility 52 against 62 costs 0.1%. Above 62 nothing changes in the model.
 - **Run energy and potions.** Without a stamina effect, the policy drains about 7% energy per book at
@@ -261,3 +261,30 @@ policy that ignores it under the same conditions
 
 Averaging stays only over what the client can't show: the next requests and where customers will
 wander.
+
+## D-019: Ship only what players use; credit what we reused
+
+Preparing the Plugin Hub submission. With `build=standard` the Hub compiles only `src/main`, and its
+review checks security and rule compliance, so everything in `src/main` should be code a player runs.
+
+- **Research code moved to `src/test`.** The exact policy evaluator and the Monte Carlo simulator are
+  used only by tests and tools. The tick-stamped timing log is now `TimingLogPlugin`, a developer-only
+  plugin that `./gradlew run` loads next to this one, so `tools/TickTimings` still works and no player
+  installs a click and chat logger. Members used by nothing were removed. `src/main` went from 6,508 to
+  about 5,700 lines.
+- **One solver thread.** Two threads cut a solve from about 3.2 s to 2.6 s. The solve runs in the
+  background once per layout, so that isn't worth a thread pool, a "Solver threads" setting that forces
+  a re-solve, and the `Thread.interrupt` call the Hub's rules flag. `tools/StrategyAnalysis` and
+  `tools/StateFactors` still run layouts in parallel.
+- **No timing settings.** The search, stair, railing and dialogue ticks are measured constants (D-017),
+  not preferences, so they're no longer settings. "Use railing shortcuts" and "Assume running" stay,
+  under Movement. Old values of the removed keys are simply ignored.
+- **Credits.** Files with code or data from RuneLite's Kourend Library plugin keep Abex's original
+  BSD 2-Clause header. `THIRD_PARTY_NOTICES.md` lists every source with its licence text, and the README
+  thanks RuneLite, Shortest Path, mejrs/data_osrs and Library Autopilot (two ideas, no code). `LICENSE`
+  is the Plugin Hub's text with our name, as reviewers ask.
+- **Claims.** The README says "optimal under the model" rather than "provably optimal", and the
+  comparison with Library Autopilot's routing, which comes from our model of its code, stays in
+  research/library-autopilot.md rather than the README.
+
+The steps that remain are in [release.md](release.md).

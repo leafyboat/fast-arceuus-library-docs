@@ -22,13 +22,14 @@ Arceuus Library. It draws a line to the next bookshelf or customer. Its code was
 - **Extras:** when the inventory is full it says "Claim XP" and outlines the Books of Arcane Knowledge.
   It also outlines the shelf, NPC or staircase the line leads to.
 
-## Route quality, measured
+## Route quality, modelled
 
 Both plugins' routing was run through our evaluator (`tools/AutopilotCompare`). Settings: agility 99,
 running, 24 layouts spread over all 1,765, tick-perfect play with the measured action times (D-017:
 search 3 ticks, dialogue 3 per book, runs rounded up to whole ticks). Library Autopilot's choices were
 modelled as described above, but with every trip walked in the best order. That makes these figures an
-upper bound for it.
+upper bound for it. They come from our model of its routing, read from its code, not from
+running the plugin.
 
 | Strategy | Travel ticks/book | Books/hour | Our rate is |
 |---|---|---|---|
@@ -45,7 +46,7 @@ The gap comes from two things:
 
 ## The "same book requested again" premise
 
-Our model draws requests uniformly from the 15 books. The user's 55-request session on 2026-12-04 had 3
+Our model draws requests uniformly from the 15 books. A 55-request play session on 2026-12-04 had 3
 repeats in 54 consecutive pairs (5.6%). That's in line with the 1-in-15 (6.7%) chance, so there's no sign
 that a delivered book is asked for again more often. The data doesn't justify a bigger detour for it.
 

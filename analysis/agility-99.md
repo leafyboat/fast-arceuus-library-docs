@@ -31,5 +31,3 @@ Assumptions: tick-perfect play with the measured action times (`core/Timing`): r
 | 10 | 0.0% | 84.3% |
 | 11 | 0.0% | 94.2% |
 | 12 | 0.0% | 100.0% |
-
-Mean solve time per layout: 1924 ms (8 threads).

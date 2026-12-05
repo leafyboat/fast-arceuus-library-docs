@@ -29,15 +29,25 @@ change must be checked against it.**
 | No reflection, JNI/JNA, Unsafe, external processes, dynamic code loading, Java serialization | None used. Resources are plain binary or TSV, parsed by hand. |
 | No crowdsourcing data about other players | Only the local player's own observations are used. |
 | Combat / boss / PvP restrictions | Not applicable (skilling minigame). |
-| Threading rules | Solving runs on a low-priority background executor and never blocks the client thread or `startUp`/`shutDown`. It's cancelled on shutdown. |
+| Threading rules | Solving and planning run on two single-thread, low-priority background executors and never block the client thread or `startUp`/`shutDown`. A solve is cancelled through a flag it checks between sweeps; executors are shut down with the plugin. No `Thread.interrupt`. |
 | Config naming | Config group `fastarceuuslibrary` (specific). Keys are never renamed without a migration. |
-| Logging | `log.debug` for diagnostics. `log.info` is never used per tick. The timing log (`TimingLog`) writes the player's own tile, animation, clicks and messages at debug level, only when debug logging is on (as with `./gradlew run`, not for Plugin Hub users by default). It replaces the player's name with "Player", skips clicks on other players, and the logs stay on the user's machine. |
-| Licence | BSD 2-Clause, with third-party data attributed in `THIRD_PARTY_NOTICES.md`. |
+| Logging | `log.debug` for diagnostics: layout changes, solve results, customer dialogue. `log.info` is never used per tick. The tick-stamped timing log is a separate developer-only plugin in `src/test` (`TimingLogPlugin`) that never ships (D-019). |
+| File and resource access | No file I/O. Settings, pending requests and recent layouts are stored through RuneLite's `ConfigManager`. Static data is read from the plugin's own classpath resources. |
+| Licence | BSD 2-Clause, the Plugin Hub's `LICENSE` text with our name. Copied files keep their original BSD 2-Clause headers, and every source is listed with its licence in `THIRD_PARTY_NOTICES.md`. |
+
+## Plugin Hub packaging
+
+- `runelite-plugin.properties` sets `build=standard`: the Hub replaces our Gradle files and compiles only
+  `src/main/java` and `src/main/resources` against the RuneLite client. The plugin has no third-party
+  dependencies.
+- Tests, research tools, the timing log plugin and the docs stay in the repository and are never
+  packaged. The shipped code is about 5,700 lines, well inside the review bot's limits.
 
 ## Development practice
 
-- The assistant building this plugin does **not** operate the game client (no screen automation of
-  RuneScape). In-game verification is done by the user via `./gradlew run`.
+- Development tools never operate the game client (no screen automation of RuneScape). In-game
+  checks are done by a person playing, via `./gradlew run`.
 - Analysis tooling (`./gradlew analyze`) runs entirely offline on the bundled data.
-- Timing measurements (`tools/TickTimings`, `tools/PlaylogCheck`) read the user's local RuneLite log
-  after they play. Logs are never committed; the docs record aggregates only.
+- Timing measurements (`tools/TickTimings`, `tools/PlaylogCheck`) read a local RuneLite log after a
+  play session with the developer timing log loaded. It replaces the player's name with "Player" and
+  skips clicks on other players. Logs are never committed; the docs record aggregates only.

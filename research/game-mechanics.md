@@ -48,7 +48,7 @@ From RuneLite's `Library.java` (Abex, BSD-2):
   box showing the book (`InterfaceID.Objectbox.ITEM`) or the game message *"You don't find anything
   useful here."*
 - A book the player already holds **still shows up**: *"You find: A letter from Lord Hosidius to the
-  Council of Elders. You already have a copy."* (user's session log, 2026-12-04). Varlamore Envoy showed
+  Council of Elders. You already have a copy."* (session log, 2026-12-04). Varlamore Envoy showed
   the same way for that player, who holds a copy. Players who haven't started its quest may find nothing
   there (RuneLite's plugin tolerates an empty result at the Envoy's bookcase).
 
@@ -57,8 +57,8 @@ From RuneLite's `Library.java` (Abex, BSD-2):
 - The reward per delivery is a *Book of Arcane Knowledge* (item 13513, `ItemID.ARCEUUS_LIBRARY_REWARD`):
   not stackable, can't be banked, 0.2 kg, options Read and Destroy. Reading gives Magic XP of
   15 × level or Runecraft XP of 5 × level (raised from 11× and 4× on 10 Jan 2024) and uses up the book.
-  In the user's log, consecutive reads finish about a second apart ("You learn some secrets of
-  Magic."). The user reports reading while running to the next stop. (OSRS Wiki, Book of Arcane Knowledge.)
+  In a session log, consecutive reads finish about a second apart ("You learn some secrets of
+  Magic."). Reading doesn't stop the player running to the next stop. (OSRS Wiki, Book of Arcane Knowledge.)
 - Dark manuscripts were removed on 10 Jan 2024 along with Kourend Favour. (OSRS Wiki, Dark manuscript.)
 - Library books can't be banked and the drop trick doesn't work, so every book held takes its own slot.
 
@@ -114,7 +114,7 @@ book", "please accept a token of my thanks." or "Thanks, I'll get on with readin
 
 ### Action timings (measured 2026-12-04)
 
-Measured from the plugin's tick-stamped timing log (`TimingLog`, read by `tools/TickTimings`) over two
+Measured from the developer timing log (`TimingLogPlugin` in `src/test`, read by `tools/TickTimings`) over two
 sessions: 20 searches clicked on the way, 17 stair climbs, 3 top-floor railing jumps, 19 customer
 visits. Each action counts as **time lost compared with running on**: from the tick the player reaches
 the tile they act from, to the tick before their next step, when they click the moment the result
