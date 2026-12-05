@@ -208,3 +208,4 @@ Chronological notes on progress, findings and open questions. Newest at the bott
   full licence texts in `THIRD_PARTY_NOTICES.md`, a thanks section in the README, and `LICENSE` in the
   Hub's wording. Added `build=standard` and `version=1.0.0`.
 - Submission checklist and draft PR text in [release.md](release.md).
+- Added the Hub icon: `icon.png`, 48×72 with a transparent background.
