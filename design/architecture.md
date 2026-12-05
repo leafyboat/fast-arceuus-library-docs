@@ -29,7 +29,7 @@ com.fastarceuuslibrary
 
 Only `src/main` ships. Code used only for research lives in `src/test`: the exact policy evaluator and
 Monte Carlo simulator (`core/solver`), the offline tools (`tools/`), and `TimingLogPlugin`, a
-developer-only companion plugin that `./gradlew run` loads to log tick-stamped moves, clicks and
+developer-only companion plugin that `./gradlew run -Ptiming` loads to log tick-stamped moves, clicks and
 messages for the timing tools (D-017, D-019).
 
 `core` never touches the client. Everything in it can run in a unit test or the offline

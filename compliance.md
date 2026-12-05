@@ -49,5 +49,5 @@ change must be checked against it.**
   checks are done by a person playing, via `./gradlew run`.
 - Analysis tooling (`./gradlew analyze`) runs entirely offline on the bundled data.
 - Timing measurements (`tools/TickTimings`, `tools/PlaylogCheck`) read a local RuneLite log after a
-  play session with the developer timing log loaded. It replaces the player's name with "Player" and
+  play session with the developer timing log loaded (`./gradlew run -Ptiming`). It replaces the player's name with "Player" and
   skips clicks on other players. Logs are never committed; the docs record aggregates only.

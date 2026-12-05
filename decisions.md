@@ -269,7 +269,7 @@ review checks security and rule compliance, so everything in `src/main` should b
 
 - **Research code moved to `src/test`.** The exact policy evaluator and the Monte Carlo simulator are
   used only by tests and tools. The tick-stamped timing log is now `TimingLogPlugin`, a developer-only
-  plugin that `./gradlew run` loads next to this one, so `tools/TickTimings` still works and no player
+  plugin that `./gradlew run -Ptiming` loads next to this one, so `tools/TickTimings` still works and no player
   installs a click and chat logger. Members used by nothing were removed. `src/main` went from 6,508 to
   about 5,700 lines.
 - **One solver thread.** Two threads cut a solve from about 3.2 s to 2.6 s. The solve runs in the

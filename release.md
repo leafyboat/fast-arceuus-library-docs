@@ -19,7 +19,7 @@ shipped code is far below that.
 1. **Check it in game.** Run `./gradlew run`, enable the plugin and play a few deliveries. Check that the
    settings panel shows Display, Inventory and Movement; that the layout is found and the route drawn;
    that the info box shows books/hour once the solve finishes; and that the reward-book and potion
-   outlines appear. The timing log plugin is listed too, but only in this developer build.
+   outlines appear.
 2. **Icon.** Done: `icon.png` at the repository root is 48×72 px (the Hub's maximum), a transparent
    PNG of under 4 KB. RuneLite draws it unscaled on a dark row, and only for Hub installs, so it doesn't
    show in `./gradlew run`.
