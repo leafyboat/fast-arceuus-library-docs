@@ -46,6 +46,11 @@ Each update is a new PR to `runelite/plugin-hub` that changes `commit=` (and `ve
 The repository's rulesets keep every pinned commit reachable: `main` can't be force-pushed or deleted,
 and `v*` tags can't be moved or deleted. A fix after tagging gets a new version and tag (`v1.0.1`).
 
+The Hub's web page shows the README from the pinned commit, so README changes reach it only with the
+next update. It rewrites relative links and `<img src>` to GitHub at that commit, but not
+`<source srcset>`: the dark-mode charts in `<picture>` need absolute `raw.githubusercontent.com` URLs
+(on `main`), or they break for visitors whose system is in dark mode.
+
 ## Draft PR description
 
 > **Add Fast Arceuus Library**
