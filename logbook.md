@@ -143,3 +143,9 @@ Chronological notes on progress, findings and open questions. Newest at the bott
   yet.
 - Added `NavGraph.distancesFrom` (forward Dijkstra) for the guide's travel times. A test checks it
   against the backward fields, including the one-way railing jumps. 65 tests pass.
+- In-game feedback on the inventory hints: the potion box went on the right item (the fewest
+  doses), but the filled square looked off-centre and tinted the potion. Both hints also blinked on and
+  off. Changes (D-016): the highlight is now the item's own outline; a highlighted potion stays
+  highlighted until it's drunk; reward books are highlighted for a whole fetch trip (first bookcase
+  to search until the next customer), as the user suggested, instead of on long legs. The
+  "Read on runs of (tiles)" setting is gone. 66 tests pass.

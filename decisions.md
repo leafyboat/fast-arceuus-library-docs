@@ -169,22 +169,32 @@ This matters most after a reshuffle mid-session, when the player is holding ten 
 the old rule, finding the layout from scratch while carrying 11 books took about 4 times as long in
 simulation (~240 ticks against ~59).
 
-## D-016: Inventory hints: read reward books on long runs, drink at a threshold
+## D-016: Inventory hints: read reward books on fetch trips, drink at a threshold
 
-Two hints, both drawn as a box around inventory items (`InventoryAdvice`, `InventoryAdviceOverlay`):
+Two hints, both drawn as an outline around inventory items (`InventoryAdvice`, `InventoryAdviceOverlay`).
+The outline traces the item's sprite, the way Inventory Tags does. The first version drew a filled
+square: item sprites aren't centred in their slot, so the square looked misplaced, and the fill tinted
+the potion until it looked like a different item.
 
 - **Reward books.** Reading a Book of Arcane Knowledge takes about two ticks (the user's log shows
-  reads a second apart) and doesn't stop the player running. So reading costs nothing if it's done on
-  the way somewhere. The books are highlighted while the player is moving and at least *N* tiles of
-  running (default 8, about two books' worth) from the next stop. The highlight goes away near the stop,
-  so the player isn't still reading when it's time to click the bookcase. They're also highlighted, with
-  an info-box line, when the free inventory slots are fewer than the books the current trip still picks
-  up. Each book is a separate unstackable item, so unread rewards would otherwise block the route.
+  reads a second apart) and doesn't stop the player running, so reading on the way somewhere costs
+  nothing. The books are highlighted for a whole **fetch trip**: from when the route has a bookcase to
+  search for a book until the player next talks to a customer. Short hops between customers don't
+  count. They're also highlighted, with an info-box line, when the free inventory slots are fewer than
+  the books the route still picks up. Each book is a separate unstackable item, so unread rewards
+  would otherwise block the route.
 - **Energy potions.** Nothing until run energy drops below a threshold (default 30%). Drinking later
   never wastes a dose, as long as the player doesn't run out, and staying near full energy wastes
   natural regeneration. Then a stamina potion if its effect isn't running (`VarbitID.STAMINA_ACTIVE`),
   otherwise the biggest restore that won't overflow 100%: super energy (20%), then energy (15%), then
   stamina. A second stamina dose only resets the 2-minute timer. Within a kind, the item with the
   fewest doses is picked, to free a slot sooner. Barbarian mixes count as their potion.
+  Once a potion is highlighted it stays highlighted until it's drunk: the item in that slot changes, or
+  energy rises 10 points (a dose from elsewhere, or a long rest).
 
-Both are config options under **Inventory**, with the threshold, the run length and the colour.
+The first version blinked. Its potion highlight followed the threshold directly, and energy drains
+while running and regenerates while searching, so it crossed back and forth. Its reward-book highlight
+followed "moving, and at least 8 tiles from the next stop", which changed from tick to tick. In the
+user's words, once it's green it should stay green until they click it.
+
+Both hints are config options under **Inventory**, along with the threshold and the colour.
