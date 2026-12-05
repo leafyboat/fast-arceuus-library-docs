@@ -19,12 +19,11 @@ shipped code is far below that.
 1. **Check it in game.** Run `./gradlew run`, enable the plugin and play a few deliveries. Check that the
    settings panel shows Display, Inventory and Movement; that the layout is found and the route drawn;
    that the info box shows books/hour once the solve finishes; and that the reward-book and potion
-   outlines appear.
+   outlines appear. Done for 1.0.0 on 2026-12-05.
 2. **Icon.** Done: `icon.png` at the repository root is 48×72 px (the Hub's maximum), a transparent
    PNG of under 4 KB. RuneLite draws it unscaled on a dark row, and only for Hub installs, so it doesn't
    show in `./gradlew run`.
-3. **Make the repository public** on GitHub (Settings → General → Danger Zone). The history has no logs
-   or build output.
+3. **The repository is public** on GitHub. Its history has no logs or build output.
 4. **Tag the release.** `git tag v1.0.0` on the commit to submit, then `git push origin v1.0.0`.
 5. **Open the Hub PR.** Fork `runelite/plugin-hub`, create a branch, and add `plugins/fast-arceuus-library`:
 

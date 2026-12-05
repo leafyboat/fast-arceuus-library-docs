@@ -209,3 +209,8 @@ Chronological notes on progress, findings and open questions. Newest at the bott
   Hub's wording. Added `build=standard` and `version=1.0.0`.
 - Submission checklist and draft PR text in [release.md](release.md).
 - Added the Hub icon: `icon.png`, 48×72 with a transparent background.
+- `./gradlew run` now loads only the plugin; `./gradlew run -Ptiming` adds the timing log.
+- In-game check of the trimmed build: one plugin in the list, the three settings sections, the
+  remembered layout restored at login and solved about 4 s later (including the map graph), and
+  requests, deliveries, searches and reward-book reads all tracked. No warnings or exceptions in the
+  client log. Tagged `v1.0.0`.
