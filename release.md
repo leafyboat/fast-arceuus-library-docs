@@ -43,6 +43,9 @@ shipped code is far below that.
 Each update is a new PR to `runelite/plugin-hub` that changes `commit=` (and `version=` in
 `runelite-plugin.properties`, if bumped). Config keys must not be renamed without a migration.
 
+The repository's rulesets keep every pinned commit reachable: `main` can't be force-pushed or deleted,
+and `v*` tags can't be moved or deleted. A fix after tagging gets a new version and tag (`v1.0.1`).
+
 ## Draft PR description
 
 > **Add Fast Arceuus Library**
