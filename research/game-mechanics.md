@@ -129,9 +129,6 @@ player on tick *t*.
 | Railing jump, middle floor | Not measured directly; the same stages with one floor to drop. | **6 ticks** |
 | Customer dialogue | The first line shows 1 tick after you reach the customer, each next line 1 tick after you continue. A book always takes 3 lines: the request, your answer, the thanks. That's one visit if you hold the book, two otherwise. | **3 ticks per book** |
 
-What a human adds on top: in the user's play each action took about one tick more (search 4, stairs 3,
-dialogue 5.2 per book), mostly reacting to a new floor or a result.
-
 **Reading delays a search.** Clicking "Read" on a Book of Arcane Knowledge while arriving at a bookcase
 held the search back until the reading stopped: the player reached the bookcase on tick 298 and the
 search started on 304, the tick after the last read message. Reading while running costs nothing;

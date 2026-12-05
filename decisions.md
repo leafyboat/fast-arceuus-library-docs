@@ -208,9 +208,8 @@ Both hints are config options under **Inventory**, along with the threshold and 
 
 The plugin shows a "max books/hour" and the analysis compares strategies by it, so the figure has to
 mean one consistent thing. It now means: the long-run rate of the optimal policy for this layout if
-every action is played tick-perfectly, meaning each click lands on the tick its result shows. Real
-play sits below it, by about one reaction tick per action. That gap is the player's, not the model's,
-and it's the same for every strategy, so comparisons between strategies stay fair.
+every action is played tick-perfectly, meaning each click lands on the tick its result shows. It
+leaves out reaction time, the same for every strategy, so comparisons between strategies stay fair.
 
 The action times behind it were guesses (search 2, stairs 2, railing 3, dialogue 6 ticks). They're
 now measured from the plugin's tick-stamped timing log (see game-mechanics.md, "Action timings") and

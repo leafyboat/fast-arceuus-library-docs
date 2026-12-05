@@ -174,3 +174,11 @@ Chronological notes on progress, findings and open questions. Newest at the bott
   (`tools/StrategyChart`, light and dark SVGs).
 - Found on the way: reading reward books as you reach a bookcase delays the search until you stop
   (once, 5 ticks). Customers use a "Help" option, not "Talk-to".
+
+### Experience chart, CLAUDE.md (2026-12-04)
+- The README now has an experience-per-hour chart and table (`tools/XpChart`): at the 182 books/hour
+  ceiling, 2,730 Magic XP/hour per Magic level (270,270 at 99) or 910 Runecraft XP/hour per level
+  (90,090 at 99). Formula re-checked on the OSRS Wiki: 15 × Magic level or 5 × Runecraft level per book,
+  unchanged since 10 Jan 2024.
+- Removed the README's notes on informal play sessions: they weren't controlled measurements.
+- Added `CLAUDE.md` with the project's working rules for Claude.
