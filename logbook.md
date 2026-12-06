@@ -225,3 +225,8 @@ Chronological notes on progress, findings and open questions. Newest at the bott
 - Version 1.0.2. In-game check: Kourend Library was off at launch and drew nothing in the library;
   switching it on turned this plugin off, and switching this plugin back on turned it off again. No
   warnings or exceptions from this plugin.
+
+### Layout spread and world hopping (2026-12-06)
+- All 1,765 layouts solved at Agility 99 (`analyze --layouts 1765`): optimal 171-202 books/hour, mean
+  184, 10th-90th percentile 177-192. A hop pays when (184 − rate) × time left on the layout beats the
+  layout search (79 ticks, D-014) plus an earlier next reshuffle: below about 180 books/hour (README).
