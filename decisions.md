@@ -288,3 +288,28 @@ review checks security and rule compliance, so everything in `src/main` should b
   research/library-autopilot.md rather than the README.
 
 The steps that remain are in [release.md](release.md).
+
+## D-020: Turn Kourend Library off while this plugin is on
+
+RuneLite's Kourend Library plugin is on by default, and the two draw over each other in the library:
+two tiles on every bookcase while searching, the same book names twice on searched bookcases, two
+markers on the customer and two boxes in the top left. Its hint arrow points at the requested book
+even when the route goes somewhere else first.
+
+The plugin declares `conflicts = {"Kourend Library"}`. RuneLite's plugin manager then keeps the two
+exclusive: starting this plugin switches Kourend Library off, and switching Kourend Library on switches
+this plugin off. 117 HD (GPU), Corner Tile Indicators (Tile Indicators) and Loot Filters (Ground
+Items) do the same with built-in plugins. Conflicts match by name, so a test checks it against
+RuneLite's current name for the plugin.
+
+- **Not chosen: running side by side.** Detecting Kourend Library and dropping our duplicate labels
+  would leave its tiles, icon grids, tutorial box and hint arrow, which are most of the clutter, and
+  we would have to follow its drawing as it changes.
+- **What players lose** while this plugin is on: Kourend Library's sidebar list of book locations, its
+  item icons, its customer marker shown at all times, its Varlamore Envoy marker during The Depths of
+  Despair and its manual reset. *Label all books* covers locations in the game world. Feature parity is
+  tracked in [issue #1](https://github.com/leafyboat/fast-arceuus-library/issues/1).
+- **Uninstalling** this plugin leaves Kourend Library off until the player switches it back on, as with
+  117 HD and GPU. The README says so.
+- **Stale hint arrow.** Kourend Library doesn't clear its hint arrow when it stops, so switching plugins
+  mid-request may leave one on screen until something else clears it. Not handled yet (issue #1).

@@ -24,7 +24,8 @@ shipped code is far below that.
    PNG of under 4 KB. RuneLite draws it unscaled on a dark row, and only for Hub installs, so it doesn't
    show in `./gradlew run`.
 3. **The repository is public** on GitHub. Its history has no logs or build output.
-4. **Tag the release.** `git tag v1.0.0` on the commit to submit, then `git push origin v1.0.0`.
+4. **Tag the release.** `git tag -a v1.0.0 -m "Fast Arceuus Library 1.0.0"` on the commit to submit,
+   then `git push origin v1.0.0`. Release tags are annotated (`v1.0.1` is the one lightweight exception).
 5. **Open the Hub PR.** Fork `runelite/plugin-hub`, create a branch, and add `plugins/fast-arceuus-library`:
 
    ```

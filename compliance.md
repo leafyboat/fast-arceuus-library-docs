@@ -32,6 +32,7 @@ change must be checked against it.**
 | Threading rules | Solving and planning run on two single-thread, low-priority background executors and never block the client thread or `startUp`/`shutDown`. A solve is cancelled through a flag it checks between sweeps; executors are shut down with the plugin. No `Thread.interrupt`. |
 | Config naming | Config group `fastarceuuslibrary` (specific). Keys are never renamed without a migration. |
 | Logging | `log.debug` for diagnostics: layout changes, solve results, customer dialogue. `log.info` is never used per tick. The tick-stamped timing log is a separate developer-only plugin in `src/test` (`TimingLogPlugin`) that never ships (D-019). |
+| Other plugins | The plugin never reads or changes another plugin's settings. It declares a conflict with Kourend Library (`PluginDescriptor.conflicts`, D-020), so RuneLite's own plugin manager switches that plugin off while this one is on; the player can switch it back, which switches this one off. |
 | File and resource access | No file I/O. Settings, pending requests and recent layouts are stored through RuneLite's `ConfigManager`. Static data is read from the plugin's own classpath resources. |
 | Licence | BSD 2-Clause, the Plugin Hub's `LICENSE` text with our name. Copied files keep their original BSD 2-Clause headers, and every source is listed with its licence in `THIRD_PARTY_NOTICES.md`. |
 

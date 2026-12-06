@@ -214,3 +214,12 @@ Chronological notes on progress, findings and open questions. Newest at the bott
   remembered layout restored at login and solved about 4 s later (including the map graph), and
   requests, deliveries, searches and reward-book reads all tracked. No warnings or exceptions in the
   client log. Tagged `v1.0.0`.
+
+### Kourend Library conflict; 1.0.1 and 1.0.2 (2026-12-05)
+- The Plugin Hub page broke the dark-mode charts: it rewrites `<img src>` and links to GitHub at the
+  pinned commit, but not `<source srcset>`. The dark sources now use absolute URLs (release.md).
+  Tagged `v1.0.1`, as a lightweight tag by mistake; release tags can't be replaced.
+- Running Kourend Library alongside this plugin is cluttered: doubled tiles and labels, two boxes in
+  the top left, and its hint arrow contradicting the route. The plugin now declares a conflict with it,
+  so RuneLite switches it off (D-020). Feature parity with Kourend Library is tracked in issue #1.
+- Version 1.0.2.
