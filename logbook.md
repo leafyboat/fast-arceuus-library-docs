@@ -222,4 +222,6 @@ Chronological notes on progress, findings and open questions. Newest at the bott
 - Running Kourend Library alongside this plugin is cluttered: doubled tiles and labels, two boxes in
   the top left, and its hint arrow contradicting the route. The plugin now declares a conflict with it,
   so RuneLite switches it off (D-020). Feature parity with Kourend Library is tracked in issue #1.
-- Version 1.0.2.
+- Version 1.0.2. In-game check: Kourend Library was off at launch and drew nothing in the library;
+  switching it on turned this plugin off, and switching this plugin back on turned it off again. No
+  warnings or exceptions from this plugin.
