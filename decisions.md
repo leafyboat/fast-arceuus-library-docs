@@ -313,3 +313,24 @@ RuneLite's current name for the plugin.
   117 HD and GPU. The README says so.
 - **Stale hint arrow.** Kourend Library doesn't clear its hint arrow when it stops, so switching plugins
   mid-request may leave one on screen until something else clears it. Not handled yet (issue #1).
+
+## D-021: Docs live in their own repository
+
+The Plugin Hub labels each update PR by the lines changed, in every file, between the old and the new
+pinned commit (`runelite-github-app`): `size-xs` up to 25, `size-s` up to 250, `size-m` up to 1,000,
+`size-l` up to 4,000. The labels were added "for easier at-a-glance prioritization" of reviews; nothing
+is gated on them. Docs made up most of our updates (1.0.2: 97 lines, 71 of them docs and 5 of shipped
+code), so writing them felt costly.
+
+The docs moved, with their history, to
+[fast-arceuus-library-docs](https://github.com/leafyboat/fast-arceuus-library-docs) in 1.0.3. The plugin
+repository ignores `docs/`, and developers clone the docs repository there, so every path in the code,
+the tools and CLAUDE.md still works. The README links here and loads its charts from here.
+
+- **Not chosen: a submodule.** A submodule bump counts as 2 lines and the Hub's packager never fetches
+  submodules (a plain `git clone` and `git checkout`), so it would work too. But none of 400 sampled
+  Hub plugins has one, and it would stand out in review for nothing the ignored clone doesn't give.
+- **Not chosen: the GitHub wiki.** It has no API for pages, and wiki changes can't go through pull
+  requests.
+- **Cost.** Removing `docs/` made 1.0.3 a `size-l` update, once. Docs no longer share a commit with the
+  code they describe: a docs change goes straight to this repository's `main` alongside its code PR.

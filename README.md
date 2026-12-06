@@ -1,6 +1,8 @@
 # Documentation
 
-Maintained alongside the code. Start here.
+Design docs for [Fast Arceuus Library](https://github.com/leafyboat/fast-arceuus-library), kept in
+their own repository so they don't count toward Plugin Hub update diffs (D-021). Clone this repository
+into the plugin's `docs/` folder; the tools and the plugin's CLAUDE.md expect it there. Start here.
 
 | Document | What's in it |
 |---|---|
@@ -13,3 +15,4 @@ Maintained alongside the code. Start here.
 | [compliance.md](compliance.md) | How the plugin stays within Jagex and RuneLite rules |
 | [release.md](release.md) | How the Plugin Hub builds the plugin, the submission steps and a draft PR description |
 | [logbook.md](logbook.md) | Chronological progress notes and open questions |
+| [images/](images/) | The plugin README's charts, light and dark (`StrategyChart`, `XpChart`) |

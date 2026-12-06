@@ -41,8 +41,8 @@ change must be checked against it.**
 - `runelite-plugin.properties` sets `build=standard`: the Hub replaces our Gradle files and compiles only
   `src/main/java` and `src/main/resources` against the RuneLite client. The plugin has no third-party
   dependencies.
-- Tests, research tools, the timing log plugin and the docs stay in the repository and are never
-  packaged. The shipped code is about 5,700 lines, well inside the review bot's limits.
+- Tests, research tools and the timing log plugin stay in the repository and are never packaged. The
+  docs are in their own repository (D-021). The shipped code is about 5,700 lines, well inside the review bot's limits.
 
 ## Development practice
 

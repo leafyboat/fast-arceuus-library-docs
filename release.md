@@ -8,7 +8,8 @@ A Plugin Hub entry is a file in [runelite/plugin-hub](https://github.com/runelit
 public repository and a commit. The Hub's CI checks out that commit and, because
 `runelite-plugin.properties` sets `build=standard`, replaces our Gradle files and compiles only
 `src/main/java` and `src/main/resources`. There is no release branch or release repository: a release
-is a commit. Tests, tools, the timing log plugin and `docs/` never reach players.
+is a commit. Tests, tools and the timing log plugin never reach players, and the docs are in their
+own repository (D-021).
 
 Review covers security and the Hub's rules ([compliance.md](compliance.md)), not whether the plugin
 works. An AI review bot reviews alongside the maintainers; it skips plugins over 200k tokens, and our
@@ -49,8 +50,9 @@ and `v*` tags can't be moved or deleted. A fix after tagging gets a new version 
 
 The Hub's web page shows the README from the pinned commit, so README changes reach it only with the
 next update. It rewrites relative links and `<img src>` to GitHub at that commit, but not
-`<source srcset>`: the dark-mode charts in `<picture>` need absolute `raw.githubusercontent.com` URLs
-(on `main`), or they break for visitors whose system is in dark mode.
+`<source srcset>`: the dark-mode charts in `<picture>` need absolute `raw.githubusercontent.com` URLs,
+or they break for visitors whose system is in dark mode. Since 1.0.3 every chart loads from this
+repository's `main`, so the Hub page shows the latest charts for every version.
 
 ## Draft PR description
 

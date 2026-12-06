@@ -230,3 +230,7 @@ Chronological notes on progress, findings and open questions. Newest at the bott
 - All 1,765 layouts solved at Agility 99 (`analyze --layouts 1765`): optimal 171-202 books/hour, mean
   184, 10th-90th percentile 177-192. A hop pays when (184 − rate) × time left on the layout beats the
   layout search (79 ticks, D-014) plus an earlier next reshuffle: below about 180 books/hour (README).
+
+### Docs in their own repository; 1.0.3 (2026-12-06)
+- Moved `docs/` with its history to this repository (D-021). The plugin repository ignores `docs/`,
+  and its README links here. Version 1.0.3 holds only this move and the docs changes since 1.0.2.
