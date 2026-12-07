@@ -334,3 +334,38 @@ the tools and CLAUDE.md still works. The README links here and loads its charts 
   requests.
 - **Cost.** Removing `docs/` made 1.0.3 a `size-l` update, once. Docs no longer share a commit with the
   code they describe: a docs change goes straight to this repository's `main` alongside its code PR.
+
+## D-022: No world-hop advice: whether a hop pays depends on the player
+
+[Issue #6](https://github.com/leafyboat/fast-arceuus-library/issues/6) asked whether the plugin should
+tell the player to hop worlds when the layout is slow. A hop gives a random layout, and held books and
+the request carry over (D-010), so leaving a slow layout can gain more books than finding the new one
+costs. A build was started, with a red "Hop worlds" tile under the player in place of the route and a
+setting to turn it off, and dropped before merging.
+
+**The best rule for tick-perfect play** ([world-hop](analysis/world-hop.md)) treats the hop as an
+optimal-stopping decision on the layout's rate once it's found, solved over all 1,765 layouts, with
+another hop allowed when the new layout is slow too. At Agility 62+ it leaves layouts below about 181
+books/hour (182 just after a seen shift), 35% of them. Each hop gains 2.3 books on average, and the
+long-run rate rises by 0.95% (1.7 books/hour). Without railings layouts differ more: 2.4% (4.1
+books/hour).
+
+**Why not.** Everything else the plugin shows is best for every player. Hesitating adds the same ticks
+to every book, so the best route doesn't depend on speed, and not knowing when the player will stop
+costs about 1.5 books a session (D-018). A hop depends on both:
+
+- **Pace.** For a player slower than tick-perfect the gap between layouts shrinks in books/hour while
+  the layout search grows. Following the tick-perfect rule gains 0.65% at 0.6 s per action, 0.35% at
+  1.2 s, nothing at 1.8 s, and loses books beyond that (−0.46% at 3 s). The plugin could estimate pace
+  from the session rate, and a rule re-solved for each pace never loses, but it gains only 0.1-0.7%.
+- **Session length**, which the client can't show. The hop and the search cost about 3 books up front.
+  From a 10th-percentile layout a hop pays only after 26 more minutes of play (37 at 1.2 s per action);
+  stopping sooner loses books.
+
+So no single rule is right for every player, and the best case is about 1% for players with railings.
+A cue that replaces the route would be the first one that can cost books.
+
+- **The hop itself** isn't measured. The OSRS Wiki documents only the 12-second lock after combat,
+  which doesn't apply in the library. From 5 to 30 s the tick-perfect gain goes from 1.1% to 0.7%.
+- **If revisited:** a rule that waits for the session rate and uses the threshold for that pace, or
+  the layout's rank in the info box ("slower than 90% of layouts") with no advice.

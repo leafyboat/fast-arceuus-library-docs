@@ -234,3 +234,15 @@ Chronological notes on progress, findings and open questions. Newest at the bott
 ### Docs in their own repository; 1.0.3 (2026-12-06)
 - Moved `docs/` with its history to this repository (D-021). The plugin repository ignores `docs/`,
   and its README links here. Version 1.0.3 holds only this move and the docs changes since 1.0.2.
+
+### World hops: not built (2026-12-07)
+- Asked for: a "Hop worlds" recommendation when a hop beats staying on a slow layout (issue #6). Built
+  on a branch (a red tile under the player in place of the route, an info-box line and a setting),
+  then dropped before merging (D-022).
+- `analysis/world-hop.py`, over all 1,765 layouts per Agility tier: with tick-perfect play the best
+  rule leaves about a third of layouts and gains 0.95% at Agility 62+ (2.4% without railings). A
+  player 1.8 s per action slower gains nothing from that rule and a slower one loses, and a hop pays
+  only if the player keeps going for another 14-40 minutes. The rates are in
+  `analysis/world-hop-rates.tsv`.
+- Running the search guide over D-014's sample for each running tier took 78.6-78.8 ticks, as D-014
+  measured (79).
