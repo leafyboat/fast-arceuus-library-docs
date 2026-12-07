@@ -89,8 +89,9 @@ The tables cover states where you're standing at a customer. In game you can be 
 planner runs one Held-Karp from the player's actual tile over the missing books (milliseconds) and
 combines it with the solved values:
 
-- **Request active, book missing:** `min_{P∋r} HK_player(P → c) + R(c, (S ∪ P) \ r)`
-- **Request active, book held:** walk to `c` and deliver. The follow-up comes from `R`'s choice.
+- **Request active:** `min_P HK_player(P → c) + R(c, (S ∪ P) \ r)` over sets of missing books that
+  include `r` if it's missing. If `r` is held, `P` can be empty: walk to `c` and deliver (D-023). The
+  follow-up comes from `R`'s choice.
 - **No request:** `min_{e≠last, P} HK_player(P → e) + h(e, S ∪ P)`
 
 Re-planning happens whenever the inventory, request, or layout changes. By the principle of optimality,

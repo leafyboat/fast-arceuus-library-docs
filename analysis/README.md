@@ -18,6 +18,10 @@ Agility, walking or running out of energy, and search speed (D-018).
 rate of every layout for each Agility tier. It works out when hopping worlds for a new layout pays, and
 for which players (D-022).
 
+[route-stability.md](route-stability.md) comes from `RouteStability.java` (run it as its header says).
+It plays the planner's advice and counts how often a re-plan changes the route shown just before
+(D-023).
+
 Regenerate with:
 
 ```bash

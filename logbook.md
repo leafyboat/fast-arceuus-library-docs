@@ -246,3 +246,11 @@ Chronological notes on progress, findings and open questions. Newest at the bott
   `analysis/world-hop-rates.tsv`.
 - Running the search guide over D-014's sample for each running tier took 78.6-78.8 ticks, as D-014
   measured (79).
+
+### Route stability (2026-12-07)
+- With Show full route on, the next step sometimes changed right after a search. Every case was the
+  requested book picked up mid-trip: a fixed rule walked straight to the customer and dropped the rest
+  of the trip, about 12 times per 100 books and ~2% of books/hour. Held requests are now planned like
+  any other (D-023); no route changes after a search in `analysis/route-stability.md`.
+- Still open: the next step shown before a hand-in changes after it in 11-13% of hand-ins (about 23%
+  with customers wandering), because it's planned for the spot next to the customer.

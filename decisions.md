@@ -369,3 +369,33 @@ A cue that replaces the route would be the first one that can cost books.
   which doesn't apply in the library. From 5 to 30 s the tick-perfect gain goes from 1.1% to 0.7%.
 - **If revisited:** a rule that waits for the session rate and uses the threshold for that pace, or
   the layout's rank in the info box ("slower than 90% of layouts") with no advice.
+
+## D-023: Plan a request the same way whether or not its book is held
+
+The planner had a fixed rule for an active request whose book is already held: walk straight to the
+customer. That's right in the conversation where the customer asks, because the game hands the book
+over there. But a trip often picks up the requested book before other books it set out to carry, and
+the rule then dropped the rest of the trip, which came back as a lap after the hand-in. The route the
+player was following changed under them, and the solved policy wasn't followed.
+
+**Now** an active request is always planned as `min_P HK_player(P → c) + R(c, (S ∪ P) \ r)` over sets
+of missing books that include `r` if it's missing. If `r` is held, `P` can be empty: walk straight to
+the customer. By the principle of optimality, the re-plan after each pickup keeps the rest of the trip.
+Sets are tried in increasing order, so a tie is broken the same way before and after each pickup, and
+goes to delivering now if the book is held. Decisions come from the solved values in every state; the
+only fixed behaviour left is what the game forces (D-002, D-008).
+
+[Route stability](analysis/route-stability.md), 24 layouts × 1,000 books, Agility 62+:
+
+- **1.0.3.** The rest of the route changed after 12.2% of searches, every time because of this rule
+  (12.3 times per 100 books). Walking straight to the customer there cost 1.48 half-ticks per book,
+  2.25% of the books/hour; 1.96% with customers wandering.
+- **Now.** No route changed after any of 24,274 searches. The books/hour ceilings don't change: they
+  come from the solver, which always planned whole trips.
+- **Known limit.** The model treats the four tiles around a customer as one spot, so when a customer
+  asks for a book the player holds, the plan can show a trip for the two lines of the conversation
+  that hands the book over anyway: 10 of 18,041 such requests, 157 of 18,330 with customers wandering
+  up to 3 tiles. The next step shown after the hand-in changes about as often as for other hand-ins.
+- **Not changed.** The next step shown before a hand-in is the solver's choice for the spot next to
+  the customer, and the plan after the hand-in comes from the player's real tile, so it changes at the
+  hand-in in 11-13% of hand-ins (about 23% with customers wandering).
