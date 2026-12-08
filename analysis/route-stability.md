@@ -2,11 +2,41 @@
 
 How often a re-plan changes the route the plugin showed a moment before, from
 [RouteStability.java](RouteStability.java): the planner's own advice played for 1,000 books on each of
-24 layouts, uniform random requests, running, Agility 62+, measured action times. "Wandering" puts the
-customer on a random walkable tile within 3 of its spawn point at each visit, which is more than they
-move in game (a few tiles, in their corner of the ground-floor hall). 1.0.3 is the planner before D-023.
+24 layouts, uniform random requests, running, Agility 62+, measured action times. Customers:
 
-## After a search
+- **Spawn point:** they stand on their spawn point.
+- **Moved, unseen:** at every conversation each is put on a random walkable tile within 3 of their
+  spawn point, their documented wander range, and the planner assumes the spawn point. This is a
+  customer who moves after the route was planned.
+- **Moved, seen:** the same, but the planner sees where they stand. This is a customer who stays put
+  until the hand-in.
+
+## D-024
+
+| | Spawn point | Moved, unseen | Moved, seen |
+|---|---|---|---|
+| Searches | 24,280 | 24,257 | 24,257 |
+| ...rest of the route changed | 0 | 0 | 0 |
+| ...next step shown changed | 0 | 0 | 0 |
+| Requests for a book already held | 18,022 | 18,373 | 18,373 |
+| ...next step shown changed at the hand-in | 0 | 0 | 0 |
+| Hand-ins after a trip | 5,978 | 5,627 | 5,627 |
+| ...next step shown changed at the hand-in | 0 | 1,429 (25.4%) | 0 |
+| All hand-ins: next step shown changed | 0 | 6.0% | 0 |
+
+The next step shown is planned by the same planner code as the plan after the hand-in, from the tile
+the drawn walk to the customer ends on, so the two match unless the customer moves after the route was
+planned. With customers moved unseen, the walk ends next to the customer but the next step was planned
+from next to their spawn point: the upper bound of D-024's known limit. A request for a book already
+held is handed over in that conversation, and its next step is planned from the player's own tile, so
+it never changes.
+
+## Before D-024
+
+From the tool's earlier version (docs commit 389db63), whose "wandering" customers moved like "moved,
+unseen" above. 1.0.3 is the planner before D-023.
+
+### After a search
 
 | | 1.0.3, spawn point | 1.0.3, wandering | D-023, spawn point | D-023, wandering |
 |---|---|---|---|---|
@@ -19,7 +49,7 @@ In 1.0.3 every change after a search was the requested book picked up mid-trip: 
 straight to the customer and dropped the rest of the trip, at the cost in the last row (percent of the
 time per book, dialogue included). With D-023 that cost is only what the old rule would have lost.
 
-## At a hand-in
+### At a hand-in
 
 | | 1.0.3, spawn point | 1.0.3, wandering | D-023, spawn point | D-023, wandering |
 |---|---|---|---|---|
@@ -31,12 +61,9 @@ time per book, dialogue included). With D-023 that cost is only what the old rul
 | ...next step shown changed at the hand-in | 693 (10.8%) | 1,421 (24.0%) | 658 (11.0%) | 1,364 (24.1%) |
 | ...same, planned from where the walk ends | 0 | 1,365 (23.0%) | 0 | 1,286 (22.7%) |
 
-When a customer asks for a book you hold, the game hands it over in that conversation. With D-023 the
-plan can show a trip for those two lines (the model treats the four tiles around a customer as one
-spot, so leaving and coming back can look up to a tick better). The next step shown after the
-hand-in then changes about as often as for other hand-ins.
-
-The next step shown before a hand-in is the solver's choice for the spot next to the customer. After
-the hand-in the planner re-plans from the player's real tile, so the next step changes in 11-13% of
-hand-ins with customers on their spawn point and about 23% with them wandering. Planning that step
-from where the walk ends removes the first, not the second. Not changed yet.
+With D-023 the plan could show a trip for the two lines of the conversation that hands a held book
+over (the model treats the four tiles around a customer as one spot, so leaving and coming back could
+look up to a tick better). The next step shown before a hand-in was the solver's choice for that spot,
+and the planner re-plans from the player's real tile after the hand-in, so the next step changed in
+11-13% of hand-ins with customers on their spawn point and about 23% with them wandering. D-024 plans
+it from where the walk ends and hands a held book over in the conversation.

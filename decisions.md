@@ -399,3 +399,51 @@ only fixed behaviour left is what the game forces (D-002, D-008).
 - **Not changed.** The next step shown before a hand-in is the solver's choice for the spot next to
   the customer, and the plan after the hand-in comes from the player's real tile, so it changes at the
   hand-in in 11-13% of hand-ins (about 23% with customers wandering).
+
+## D-024: Plan the next step from where the walk to the customer ends
+
+While a request is active the plugin shows the route to the customer and, after it, the next step.
+That next step was the solver's choice for the spot next to the customer (its four tiles taken as one),
+but the plan after the hand-in comes from the player's real tile. The choices there are near-ties: when
+the policy laps before asking, the lap wins by under a tick in 48% of cases and under two in 79%
+(mean 1.32 ticks, 24 layouts × 10,000 hand-ins). A tile's difference flipped the next step at 11-13% of
+hand-ins, about 23% with customers wandering (D-023).
+
+**Now** the next step shown is the same calculation as the plan after the hand-in, on the same input:
+
+- It's planned by the same planner code, from the tile the drawn walk to the customer ends on: next to
+  where the customer was seen when the route was planned, or their spawn point if they weren't in view.
+- When a customer asks for a book the player holds, the game hands it over in that conversation, so
+  the plan is the hand-in alone and the next step is planned from the player's own tile. The
+  conversation sets this, not the player's position. This removes D-023's known limit.
+- Decisions still assume customers stand on their spawn point (the solved values and the planner's
+  costs). Only the paths and the predicted hand-in tile use where a customer is seen.
+- The path to a customer goes to where they stand. When they move, the paths are redrawn and nothing
+  is re-planned; the next step's line starts where that leg ends. Paths are drawn as one walk, each leg
+  starting where the last one ended.
+
+[Route stability](analysis/route-stability.md), 24 layouts × 1,000 books, Agility 62+:
+
+- **Customers on their spawn point, or seen and staying put until the hand-in.** No route or next step
+  changed after any search, and the next step shown changed at no hand-in.
+- **Customers moving after the route was planned**, to a random tile within 3 of their spawn point
+  (their documented wander range) at every conversation, unseen by the planner: the next step changed
+  at 25.4% of hand-ins after a trip and none for a held book, 6.0% of all hand-ins. This is the known
+  limit: the next step comes from where the customer stood when the route was planned. In game the
+  planner sees them anew at every plan, so this is an upper bound.
+- The books/hour ceilings don't change: they come from the solver.
+
+**Cost.** The same plans as before, plus one planner call for the next step in each plan with an
+active request: 0.06 ms typically, about 5.5 ms at worst. A customer moving costs a path search
+(0.08 ms) and no plan.
+
+**Rejected.**
+
+- **Keeping the next step shown until the hand-in**, then following it. A rule on top of the policy,
+  and it costs 0.18% of the time per book with customers on their spawn point, 0.93% with them
+  wandering.
+- **Planning every step as if the customer stood on their spawn point.** Stable, but with customers
+  wandering it chooses differently from a plan from the real tile in 21% of plans made at a customer,
+  costing 1.11% of the time per book.
+- **Re-planning when a customer moves.** More plans, and the route shown would change while the
+  customer wanders, which is what this decision is meant to stop.

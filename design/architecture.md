@@ -66,8 +66,8 @@ Library plugin, BSD-2). See `THIRD_PARTY_NOTICES.md`.
 1. **Observation (client thread).** The plugin listens to menu clicks on bookshelves, the
    search animation, the item box that shows a found book, "nothing useful" chat, inventory
    changes, customer chat-head dialogue, NPC spawns, and the reshuffle chat message. It keeps
-   a `LayoutTracker` and the player's state: tile, carried books, current request, and the
-   customer last helped.
+   a `LayoutTracker` and the player's state: tile, carried books, current request, the
+   customer last helped, and where each customer is standing while the client shows them.
 2. **Solve (background, once per layout).** When the tracker settles on a layout, or the
    movement settings change, `RouteService` cancels any running solve and starts a new one on the
    `fal-solver` thread. It builds the 15 × 15 + customer distance matrices from cached
@@ -80,7 +80,9 @@ Library plugin, BSD-2). See `THIRD_PARTY_NOTICES.md`.
    While the layout is still unknown it instead asks `SearchGuide` for the bookcase to search
    next (one forward Dijkstra from the player, then a pass over the candidate layouts) and plans
    a single "explore" stop. The result, including traced tile paths, is published as one
-   immutable `Snapshot`.
+   immutable `Snapshot`. The paths are one walk (`Planner.walk`): each leg starts where the last
+   ended, walked as the game walks it, to customers where they were last seen. When a customer
+   moves, only the paths are redrawn on the same thread; the plan stays (D-024).
 4. **Render.** Overlays read the latest `Snapshot`. They draw the path, numbered bookcase
    highlights, customer highlights, stair and railing labels, minimap dots, and the info panel.
    Nothing heavy runs on the client or render threads.
@@ -109,7 +111,7 @@ Library plugin, BSD-2). See `THIRD_PARTY_NOTICES.md`.
 | `NavGraphTest` | Every bookcase reachable with one search tile, middle ring only via the top floor, railings one-way, walk = 2 × run |
 | `HeldKarpTest` | Matches brute-force permutation search, reconstructed order achieves the cost, allowed-mask restriction |
 | `PolicySolverTest` | Tight span bounds, zero-travel sanity case, optimal ≤ every baseline, exact evaluation and Monte Carlo agree |
-| `PlannerTest` | Fetch plans match the solved policy, held request delivered immediately, last-helped customer skipped, heuristic fallback |
+| `PlannerTest` | Fetch plans match the solved policy, held request delivered immediately, searches keep the rest of the trip, the route and follow-up hold until the hand-in, last-helped customer skipped, heuristic fallback |
 
 Offline tools in `src/test/java/.../tools/` (`MapDump`, `GeometryCheck`, `SolveBenchmark`,
 `StrategyAnalysis`, `StrategyChart`, `XpChart`, `StateFactors`, `TimingSensitivity`, `AutopilotCompare`,

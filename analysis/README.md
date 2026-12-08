@@ -20,7 +20,7 @@ for which players (D-022).
 
 [route-stability.md](route-stability.md) comes from `RouteStability.java` (run it as its header says).
 It plays the planner's advice and counts how often a re-plan changes the route shown just before
-(D-023).
+(D-023, D-024).
 
 Regenerate with:
 

@@ -253,4 +253,11 @@ Chronological notes on progress, findings and open questions. Newest at the bott
   of the trip, about 12 times per 100 books and ~2% of books/hour. Held requests are now planned like
   any other (D-023); no route changes after a search in `analysis/route-stability.md`.
 - Still open: the next step shown before a hand-in changes after it in 11-13% of hand-ins (about 23%
-  with customers wandering), because it's planned for the spot next to the customer.
+  with customers wandering), because it's planned for the spot next to the customer. Fixed by D-024.
+
+### Next step at a hand-in (2026-12-07)
+- The next step shown before a hand-in is now planned from where the walk to the customer ends, by the
+  same planner as the plan after it, and a held book is handed over in the conversation (D-024). Paths
+  go to the customer where they stand and are redrawn, not re-planned, when they move.
+- `analysis/route-stability.md`: the next step changes at no hand-in with customers on their spawn
+  point or seen; 6.0% of hand-ins when every customer moves unseen after the route was planned.

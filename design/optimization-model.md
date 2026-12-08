@@ -90,8 +90,10 @@ planner runs one Held-Karp from the player's actual tile over the missing books 
 combines it with the solved values:
 
 - **Request active:** `min_P HK_player(P → c) + R(c, (S ∪ P) \ r)` over sets of missing books that
-  include `r` if it's missing. If `r` is held, `P` can be empty: walk to `c` and deliver (D-023). The
-  follow-up comes from `R`'s choice.
+  include `r` if it's missing. If `r` is held, `P` can be empty: walk to `c` and deliver (D-023). If
+  `c` asked for it in this conversation while it was held, the game hands it over there, so `P` is
+  empty. The follow-up is the no-request plan below, made from the tile the walk to `c` ends on (the
+  player's own tile in that conversation), so the plan after the hand-in is the same (D-024).
 - **No request:** `min_{e≠last, P} HK_player(P → e) + h(e, S ∪ P)`
 
 Re-planning happens whenever the inventory, request, or layout changes. By the principle of optimality,
@@ -104,7 +106,7 @@ the rest of an optimal plan stays optimal while you follow it.
 | Requests uniform over 15 books | Values shift; structure (stockpile, lap when many missing) is robust |
 | Customer just helped can't be asked next | If false, the optimum can only improve (the model is conservative) |
 | A bookcase is searched from one fixed tile | Every library bookcase has exactly one accessible side, so no error |
-| Customers stand at their spawn tile | They wander within r = 3, a few tiles of error per visit |
+| Customers stand at their spawn tile | They wander within r = 3, a few tiles of error per visit. Decisions keep this assumption; paths and the predicted hand-in tile use where a customer is seen (D-024) |
 | Constant search, stair and jump times | Measured tick-perfect values (D-017), all configurable. Dialogue time is constant per book (3 lines, a tick each), so it doesn't change the policy. Neither does search time: every book collected is delivered, so it's one search per book |
 | Always running | Configurable; walking doubles step cost. Out of energy, every tile and standing tick costs the same fraction of its walking time, so the walking policy is optimal; the running policy is within 0.2% of it (D-018) |
 | Play never stops | A session of known length gains ~1.5 books at its end (D-018) |
