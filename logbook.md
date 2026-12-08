@@ -261,3 +261,4 @@ Chronological notes on progress, findings and open questions. Newest at the bott
   go to the customer where they stand and are redrawn, not re-planned, when they move.
 - `analysis/route-stability.md`: the next step changes at no hand-in with customers on their spawn
   point or seen; 6.0% of hand-ins when every customer moves unseen after the route was planned.
+- Released as 1.0.4 (D-023 and D-024), after an in-game check.
