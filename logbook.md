@@ -262,3 +262,22 @@ Chronological notes on progress, findings and open questions. Newest at the bott
 - `analysis/route-stability.md`: the next step changes at no hand-in with customers on their spawn
   point or seen; 6.0% of hand-ins when every customer moves unseen after the route was planned.
 - Released as 1.0.4 (D-023 and D-024), after an in-game check.
+
+### Memory review (2026-12-16)
+- Reviewed memory use, measuring the core classes outside the client. No leaks: every cache has a
+  cap and the search history is cleared on a reshuffle. At most ~10 MB was held, 1.3% of the
+  launcher's default 768 MB heap, and a full solve runs in a 16 MB heap.
+- The bookcase distance-field cache now keeps 16 fields instead of 48, enough for one layout. A new
+  layout shares almost no bookcases with the last, so the extra fields were rarely reused. The cap
+  is 4 MB lower (32 × 128 KB), and an evicted field is rebuilt in under a millisecond on the
+  background thread.
+- Turning the plugin off now frees the route service. RuneLite keeps a disabled plugin, so the solved
+  layout and its caches (6-10 MB) stayed until the client restarted. `RouteService.shutdown` also
+  takes the lock, so it always cancels the newest solve; before, it could miss one started at the
+  same moment, which then ran to the end.
+- Left as they are: each plan allocates ~2.8 MB of Held-Karp tables sized for all 15 books, and the
+  navigation graph is built while holding the service lock (8-22 ms, once per settings change).
+- Added `PluginLifecycleTest`, the first test of the RuneLite side: the real plugin against a mocked
+  client, client thread and config, set up like RuneLite's own plugin tests (Mockito and Guice's
+  `BoundFieldModule`, test-only). It fails on the old shutdown code, so the fix is checked without
+  the client. 72 tests pass.

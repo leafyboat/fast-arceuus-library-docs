@@ -98,7 +98,8 @@ Library plugin, BSD-2). See `THIRD_PARTY_NOTICES.md`.
   publish results through a `volatile` snapshot reference.
 - A solve checks a cancellation flag between sweeps, so a reshuffle or settings change abandons
   stale work quickly.
-- Executors are daemon threads and are shut down in `shutDown()`.
+- Executors are daemon threads and are shut down in `shutDown()`, which then drops the service.
+  RuneLite keeps a disabled plugin, so nothing it solved stays in memory.
 
 ## Testing
 
@@ -112,6 +113,7 @@ Library plugin, BSD-2). See `THIRD_PARTY_NOTICES.md`.
 | `HeldKarpTest` | Matches brute-force permutation search, reconstructed order achieves the cost, allowed-mask restriction |
 | `PolicySolverTest` | Tight span bounds, zero-travel sanity case, optimal ≤ every baseline, exact evaluation and Monte Carlo agree |
 | `PlannerTest` | Fetch plans match the solved policy, held request delivered immediately, searches keep the rest of the trip, the route and follow-up hold until the hand-in, last-helped customer skipped, heuristic fallback |
+| `PluginLifecycleTest` | The plugin against a mocked client (RuneLite's own test setup): turning it off stops the solver and drops the route service, and turning it back on before the client thread catches up keeps the new one |
 
 Offline tools in `src/test/java/.../tools/` (`MapDump`, `GeometryCheck`, `SolveBenchmark`,
 `StrategyAnalysis`, `StrategyChart`, `XpChart`, `StateFactors`, `TimingSensitivity`, `AutopilotCompare`,
