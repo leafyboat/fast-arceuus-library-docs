@@ -37,6 +37,11 @@ From RuneLite's `Library.java` (Abex, BSD-2):
   south-west are listed twice (slots 259/239, 260/238, 261/236, 263/234, 265/243), so there are 348
   physical bookcases. Two of those pairs are exactly 22 slots apart, so one layout can put two books in a
   single physical bookcase. (An earlier draft said six; the coordinate data has five exact duplicates.)
+- Such a doubled bookcase gives only one of its two books. Layout 332 puts Twill Accord in slot 243 and
+  Byrne's Coronation Speech in slot 265, both at (1622, 3790, 2); searching it gave Byrne's (session,
+  2026-12-16). Where the other book is then, and whether the later slot always wins, is still open
+  ([#12](https://github.com/leafyboat/fast-arceuus-library/issues/12)). By the model, 150 of the 1765
+  layouts double-book a bookcase.
 - The game picks one of **5 sequences** of the 16 books, plus a start slot `z`, and puts book `k` of the
   sequence into slot `(z + 22k) mod 353`. Step 22 = `353 / 16`.
 - So there are **5 × 353 = 1765 possible layouts**. Every layout has exactly one copy of each book.
