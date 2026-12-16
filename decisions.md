@@ -447,3 +447,33 @@ active request: 0.06 ms typically, about 5.5 ms at worst. A customer moving cost
   costing 1.11% of the time per book.
 - **Re-planning when a customer moves.** More plans, and the route shown would change while the
   customer wanders, which is what this decision is meant to stop.
+
+## D-025: Tests pin behaviour, so changes to it are deliberate
+
+Checking every change in game doesn't scale, and the unit tests checked properties of the solver and
+planner (optimal against baselines, consistent with the policy) but not their exact output. A
+performance change that altered a route, such as one tie broken the other way, would have passed.
+
+**Now** `BehaviourTest` pins what the plugin decides, for three layouts and movement settings (running
+with both railings, running with the low railing only, walking without railings):
+
+- the gain, and a digest of the solved policy's choice in every state;
+- digests of the plan and walked paths for 300 seeded player states, with and without a solution,
+  covering every request situation, customers seen or not, and a player outside the library;
+- a digest of a guided layout search from Gracklebone until the layout is known.
+
+A change that should keep behaviour passes it untouched. One meant to alter routes updates the expected
+lines, and the pull request says what changed and why. The failure message shows which part moved. The
+plugin's RuneLite side is tested the same way against a mocked client, set up like RuneLite's own
+plugin tests (`PluginLifecycleTest`), rather than by hand in game. In-game checks remain for game facts
+a mock can't know: widget ids, chat text, event order.
+
+**Cost.** About 11 s more per test run (three solves), and an update of three lines when routes are
+meant to change.
+
+**Rejected.**
+
+- **A readable snapshot file of every plan.** Reviewable diffs, but hundreds of lines in the repository,
+  and every line lands in the next Hub update's diff.
+- **Only property tests.** They allow any of several equally valid routes, so they can't tell an
+  intended change from an accidental one.

@@ -281,3 +281,6 @@ Chronological notes on progress, findings and open questions. Newest at the bott
   client, client thread and config, set up like RuneLite's own plugin tests (Mockito and Guice's
   `BoundFieldModule`, test-only). It fails on the old shutdown code, so the fix is checked without
   the client. 72 tests pass.
+- Added `BehaviourTest`, which pins what the plugin decides (D-025). Its digests were taken with the
+  48-field cache and the 16-field cache matches them, so the trim changes no route. Swapping two
+  directions in the game's path order fails it, in the plans and paths only. 75 tests pass.

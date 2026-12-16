@@ -114,6 +114,7 @@ Library plugin, BSD-2). See `THIRD_PARTY_NOTICES.md`.
 | `PolicySolverTest` | Tight span bounds, zero-travel sanity case, optimal ≤ every baseline, exact evaluation and Monte Carlo agree |
 | `PlannerTest` | Fetch plans match the solved policy, held request delivered immediately, searches keep the rest of the trip, the route and follow-up hold until the hand-in, last-helped customer skipped, heuristic fallback |
 | `PluginLifecycleTest` | The plugin against a mocked client (RuneLite's own test setup): turning it off stops the solver and drops the route service, and turning it back on before the client thread catches up keeps the new one |
+| `BehaviourTest` | Digests of the solved policy, the plans and walked paths for 300 seeded player states (with and without a solution) and a guided layout search, for three layouts and movement settings: any change to a route fails it until the expected lines are updated on purpose |
 
 Offline tools in `src/test/java/.../tools/` (`MapDump`, `GeometryCheck`, `SolveBenchmark`,
 `StrategyAnalysis`, `StrategyChart`, `XpChart`, `StateFactors`, `TimingSensitivity`, `AutopilotCompare`,
