@@ -284,3 +284,11 @@ Chronological notes on progress, findings and open questions. Newest at the bott
 - Added `BehaviourTest`, which pins what the plugin decides (D-025). Its digests were taken with the
   48-field cache and the 16-field cache matches them, so the trim changes no route. Swapping two
   directions in the game's path order fails it, in the plans and paths only. 75 tests pass.
+
+### Checks that enforce the rules (2026-12-16)
+- The tests are now enforced rather than written down (D-026): a CI workflow on pull requests and
+  pushes to `main`, a ruleset that requires it with no bypass, and a Claude Code hook that runs them
+  before an agent's commit. GitHub Actions was off for the repository; it is on, limited to the
+  three actions the workflow uses, pinned by commit.
+- Checked the hook: a commit with a deliberately failing test was blocked and the agent shown the
+  failure; a clean tree and a passing change went through.

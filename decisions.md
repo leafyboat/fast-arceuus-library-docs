@@ -477,3 +477,35 @@ meant to change.
   and every line lands in the next Hub update's diff.
 - **Only property tests.** They allow any of several equally valid routes, so they can't tell an
   intended change from an accidental one.
+
+## D-026: Rules are checks, not prose
+
+Rules written in CLAUDE.md and these docs hold only while whoever reads them, a person or an agent,
+remembers them. "All tests must pass before committing" was one, and D-025's pinned behaviour leans on
+it.
+
+**Now** the tests are enforced before a commit and before a merge:
+
+- A GitHub Actions workflow (`.github/workflows/test.yml`) runs `./gradlew test` on every pull request
+  into `main` and every push to it. Its actions are pinned by commit, and the repository allows only
+  those three actions, pinned.
+- A ruleset on `main` requires that run, named `test`, to pass, with no bypass, the owner included.
+  Every change, README and CLAUDE.md too, reaches `main` through a pull request whose branch is up to
+  date with `main`.
+- A Claude Code hook in the repository (`.claude/settings.json`, `.claude/hooks/test-before-commit.sh`)
+  runs the tests before an agent's `git commit` while code or build files have changes, and blocks the
+  commit if they fail, showing the agent the failures. It tests the working tree, so the CI run on the
+  pushed commit is the gate that counts; the hook catches a failure before it is pushed.
+
+A new rule that a program can check goes in as a check: a test for what the code must do, the hook,
+workflow or ruleset for how changes land. Prose is for the judgement calls a program can't make.
+
+**Cost.** 51 lines in the repository, in the next Hub update's diff. An agent's commit with code
+changes waits for a test run. A README fix needs a pull request.
+
+**Rejected.**
+
+- **A git pre-commit hook.** Git doesn't version `.git/hooks`, so every clone needs setting up, and
+  `--no-verify` skips it. The Claude Code hook ships with the repository, and CI covers everyone.
+- **Letting the owner bypass the check.** An agent working with the owner's login could then merge past
+  a failing run, which is what this decision exists to stop.
