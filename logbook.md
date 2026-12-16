@@ -285,12 +285,6 @@ Chronological notes on progress, findings and open questions. Newest at the bott
   48-field cache and the 16-field cache matches them, so the trim changes no route. Swapping two
   directions in the game's path order fails it, in the plans and paths only. 75 tests pass.
 
-### Doubled bookcases (2026-12-16)
-- Turning the plugin off and on mid-route on 1.0.4 left the route stuck on one bookcase. The layout put two
-  books in one doubled bookcase and the game gave only one; the plugin assumes both, so no search corrects
-  it. Filed as [#12](https://github.com/leafyboat/fast-arceuus-library/issues/12), waiting on where the
-  other book is.
-
 ### Checks that enforce the rules (2026-12-16)
 - The tests are now enforced rather than written down (D-026): a CI workflow on pull requests and
   pushes to `main`, and a ruleset that requires its checks with no bypass. GitHub Actions was off for
@@ -300,3 +294,9 @@ Chronological notes on progress, findings and open questions. Newest at the bott
 - No new comments in Java code (D-027), as the workflow's `comments` job. Checked against history: it
   flags comments added in past commits and passes the shutdown branch; a URL in a string and a moved
   comment pass, an edited or new comment fails. It replaced a Java checker with its own lexer.
+
+### Doubled bookcases (2026-12-16)
+- Turning the plugin off and on mid-route on 1.0.4 left the route stuck on one bookcase. The layout put two
+  books in one doubled bookcase and the game gave only one; the plugin assumes both, so no search corrects
+  it. Filed as [#12](https://github.com/leafyboat/fast-arceuus-library/issues/12), waiting on where the
+  other book is.
