@@ -484,30 +484,27 @@ Rules written in CLAUDE.md and these docs hold only while whoever reads them, a 
 remembers them. "All tests must pass before committing" was one, and D-025's pinned behaviour leans on
 it.
 
-**Now** the tests are enforced before a commit and before a merge:
+**Now** the rules a program can check are CI checks that gate pull requests:
 
-- A GitHub Actions workflow (`.github/workflows/test.yml`) runs `./gradlew test` on every pull request
-  into `main` and every push to it. Its actions are pinned by commit, and the repository allows only
-  those three actions, pinned.
-- A ruleset on `main` requires that run, named `test`, to pass, with no bypass, the owner included.
-  Every change, README and CLAUDE.md too, reaches `main` through a pull request whose branch is up to
-  date with `main`.
-- A git hook in the repository (`.githooks/pre-commit`) runs the same checks before a commit while code
-  or build files have changes, and stops the commit if they fail. It works for any person or agent using
-  git, once a clone sets `git config core.hooksPath .githooks`. It can be skipped with `--no-verify` and
-  tests the working tree, so the CI run is the gate that counts; the hook reports a failure sooner.
+- A GitHub Actions workflow (`.github/workflows/test.yml`) runs on every pull request into `main` and
+  every push to it. Its `test` job runs `./gradlew test`; other rules are jobs of their own (D-027).
+  Its actions are pinned by commit, and the repository allows only those actions, pinned.
+- A ruleset on `main` requires the checks to pass, with no bypass, the owner included. Every change,
+  README and CLAUDE.md too, reaches `main` through a pull request whose branch is up to date with
+  `main`.
 
-A new rule that a program can check goes in as a check: a test for what the code must do, the hook,
-workflow or ruleset for how changes land. Prose is for the judgement calls a program can't make.
+Whoever made the change, a person or any agent, sees the failed check on the pull request and fixes it
+there. A new rule that a program can check goes in as a check; prose is for the judgement calls a
+program can't make.
 
-**Cost.** The workflow, the hook and the CLAUDE.md lines are in the next Hub update's diff. A commit
-with code changes waits for a test run. A README fix needs a pull request.
+**Cost.** The workflow and the CLAUDE.md lines are in the next Hub update's diff. A README fix needs a
+pull request.
 
 **Rejected.**
 
-- **A Claude Code hook as the commit gate.** The first version used one, but only Claude agents run it.
-  The git hook runs for anyone using git, and GitHub enforces the rules for everyone.
-- **Letting the owner bypass the check.** An agent working with the owner's login could then merge past
+- **Commit hooks, Claude Code's or git's.** Each runs only for those who use that tool or set it up, and
+  a git hook can be skipped. The pull request gate covers everyone. A first version had both.
+- **Letting the owner bypass the checks.** An agent working with the owner's login could then merge past
   a failing run, which is what this decision exists to stop.
 
 ## D-027: No new comments in Java code
@@ -515,24 +512,21 @@ with code changes waits for a test run. A README fix needs a pull request.
 Comments drift from the code they describe, and most restate it. The code is the source of truth. The
 old rule, no comments that restate code, left the call to whoever wrote one.
 
-**Now** a change may not add comments to Java code, in `src/main` or `src/test`. `CommentCheck` (a tool
-in `src/test`) reads every Java file in the working tree and in a base commit and lists the comments the
-base doesn't have. A comment moved with its code matches; an edited one counts as new, so a stale comment
-is deleted rather than reworded. Licence headers on copied files, which the Plugin Hub requires, are
-allowed (they contain "Copyright"). Comments already in the code stay.
+**Now** a pull request may not add comments to Java code, in `src/main` or `src/test`. The workflow's
+`comments` job takes the comment lines the pull request adds and removes, after dropping string literals
+so a URL's `//` doesn't count, and fails if an added one isn't also removed elsewhere. A comment moved
+with its code passes; an edited one fails, so a stale comment is deleted rather than reworded. Comments
+already in the code stay.
 
-It runs in CI on every pull request against the base branch, failing the `test` check, and in the git
-pre-commit hook against `HEAD` (D-026). A small lexer finds the comments, so `//` in a string such as a
-URL doesn't count, and `CommentCheckTest` checks that.
-
-**Cost.** The tool and its test, in the next Hub update's diff. What a comment would have said has to be
-said by a name, a smaller method or a test, or in these docs.
+**Cost.** What a comment would have said has to be said by a name, a smaller method or a test, or in
+these docs. Copying in a file with a licence header, which must stay, would need an exception in the
+job.
 
 **Rejected.**
 
+- **A Java checker with its own lexer.** Exact, but well over a hundred lines of tool and test in the
+  repository, for a check a few lines of shell in the workflow do well enough.
 - **Checkstyle or PMD.** They add plugins and configuration to `build.gradle`, and would flag every
   existing comment or need a baseline of them.
-- **A pattern over the diff's added lines.** It reads `//` in a string as a comment and can't tell a moved
-  comment from a new one.
 - **Removing every existing comment now.** Hundreds of changed lines in the next Hub diff with no change
   in behaviour.
