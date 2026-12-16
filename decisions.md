@@ -486,7 +486,7 @@ it.
 
 **Now** the rules a program can check are CI checks that gate pull requests:
 
-- A GitHub Actions workflow (`.github/workflows/test.yml`) runs on every pull request into `main` and
+- A GitHub Actions workflow (`.github/workflows/ci.yml`) runs on every pull request into `main` and
   every push to it. Its `test` job runs `./gradlew test`; other rules are jobs of their own (D-027).
   Its actions are pinned by commit, and the repository allows only those actions, pinned.
 - A ruleset on `main` requires the checks to pass, with no bypass, the owner included. Every change,
