@@ -492,20 +492,47 @@ it.
 - A ruleset on `main` requires that run, named `test`, to pass, with no bypass, the owner included.
   Every change, README and CLAUDE.md too, reaches `main` through a pull request whose branch is up to
   date with `main`.
-- A Claude Code hook in the repository (`.claude/settings.json`, `.claude/hooks/test-before-commit.sh`)
-  runs the tests before an agent's `git commit` while code or build files have changes, and blocks the
-  commit if they fail, showing the agent the failures. It tests the working tree, so the CI run on the
-  pushed commit is the gate that counts; the hook catches a failure before it is pushed.
+- A git hook in the repository (`.githooks/pre-commit`) runs the same checks before a commit while code
+  or build files have changes, and stops the commit if they fail. It works for any person or agent using
+  git, once a clone sets `git config core.hooksPath .githooks`. It can be skipped with `--no-verify` and
+  tests the working tree, so the CI run is the gate that counts; the hook reports a failure sooner.
 
 A new rule that a program can check goes in as a check: a test for what the code must do, the hook,
 workflow or ruleset for how changes land. Prose is for the judgement calls a program can't make.
 
-**Cost.** 61 changed lines in the repository, in the next Hub update's diff. An agent's commit with code
-changes waits for a test run. A README fix needs a pull request.
+**Cost.** The workflow, the hook and the CLAUDE.md lines are in the next Hub update's diff. A commit
+with code changes waits for a test run. A README fix needs a pull request.
 
 **Rejected.**
 
-- **A git pre-commit hook.** Git doesn't version `.git/hooks`, so every clone needs setting up, and
-  `--no-verify` skips it. The Claude Code hook ships with the repository, and CI covers everyone.
+- **A Claude Code hook as the commit gate.** The first version used one, but only Claude agents run it.
+  The git hook runs for anyone using git, and GitHub enforces the rules for everyone.
 - **Letting the owner bypass the check.** An agent working with the owner's login could then merge past
   a failing run, which is what this decision exists to stop.
+
+## D-027: No new comments in Java code
+
+Comments drift from the code they describe, and most restate it. The code is the source of truth. The
+old rule, no comments that restate code, left the call to whoever wrote one.
+
+**Now** a change may not add comments to Java code, in `src/main` or `src/test`. `CommentCheck` (a tool
+in `src/test`) reads every Java file in the working tree and in a base commit and lists the comments the
+base doesn't have. A comment moved with its code matches; an edited one counts as new, so a stale comment
+is deleted rather than reworded. Licence headers on copied files, which the Plugin Hub requires, are
+allowed (they contain "Copyright"). Comments already in the code stay.
+
+It runs in CI on every pull request against the base branch, failing the `test` check, and in the git
+pre-commit hook against `HEAD` (D-026). A small lexer finds the comments, so `//` in a string such as a
+URL doesn't count, and `CommentCheckTest` checks that.
+
+**Cost.** The tool and its test, in the next Hub update's diff. What a comment would have said has to be
+said by a name, a smaller method or a test, or in these docs.
+
+**Rejected.**
+
+- **Checkstyle or PMD.** They add plugins and configuration to `build.gradle`, and would flag every
+  existing comment or need a baseline of them.
+- **A pattern over the diff's added lines.** It reads `//` in a string as a comment and can't tell a moved
+  comment from a new one.
+- **Removing every existing comment now.** Hundreds of changed lines in the next Hub diff with no change
+  in behaviour.

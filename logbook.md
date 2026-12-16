@@ -287,8 +287,10 @@ Chronological notes on progress, findings and open questions. Newest at the bott
 
 ### Checks that enforce the rules (2026-12-16)
 - The tests are now enforced rather than written down (D-026): a CI workflow on pull requests and
-  pushes to `main`, a ruleset that requires it with no bypass, and a Claude Code hook that runs them
-  before an agent's commit. GitHub Actions was off for the repository; it is on, limited to the
-  three actions the workflow uses, pinned by commit.
-- Checked the hook: a commit with a deliberately failing test was blocked and the agent shown the
-  failure; a clean tree and a passing change went through.
+  pushes to `main`, a ruleset that requires it with no bypass, and a git pre-commit hook in
+  `.githooks`. GitHub Actions was off for the repository; it is on, limited to the three actions the
+  workflow uses, pinned by commit. A first version used a Claude Code hook, replaced because only
+  Claude agents run it. The first CI run passed.
+- No new comments in Java code (D-027): `CommentCheck` runs in CI on pull requests and in the git
+  hook. Checked: a new or edited comment fails it, a deleted one or `//` in a string doesn't, and the
+  hook stopped a commit with a new comment and one with a failing test.
