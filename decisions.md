@@ -500,7 +500,7 @@ it.
 A new rule that a program can check goes in as a check: a test for what the code must do, the hook,
 workflow or ruleset for how changes land. Prose is for the judgement calls a program can't make.
 
-**Cost.** 51 lines in the repository, in the next Hub update's diff. An agent's commit with code
+**Cost.** 61 changed lines in the repository, in the next Hub update's diff. An agent's commit with code
 changes waits for a test run. A README fix needs a pull request.
 
 **Rejected.**
